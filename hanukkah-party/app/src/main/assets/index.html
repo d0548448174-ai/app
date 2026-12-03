@@ -378,7 +378,7 @@ function donutDesignerHtml(){
  '<div class="card"><h3>1. בחרו מילוי</h3><div class="option-list">'+Object.keys(donutColors.filling).map(function(v){return '<button class="option-chip '+(donutConfig.filling===v?'selected':'')+'" onclick="setDonutPart(\'filling\',\''+v+'\')">'+v+'</button>';}).join('')+'</div></div>'+
  '<div class="card"><h3>2. בחרו ציפוי</h3><div class="option-list">'+Object.keys(donutColors.topping).map(function(v){return '<button class="option-chip '+(donutConfig.topping===v?'selected':'')+'" onclick="setDonutPart(\'topping\',\''+v+'\')">'+v+'</button>';}).join('')+'</div></div>'+
  '<div class="card"><h3>3. בחרו קישוט</h3><div class="option-list">'+Object.keys(donutColors.decoration).map(function(v){return '<button class="option-chip '+(donutConfig.decoration===v?'selected':'')+'" onclick="setDonutPart(\'decoration\',\''+v+'\')">'+v+'</button>';}).join('')+'</div></div>'+
- '<div class="card center"><button class="primary" onclick="saveDonut()">שומרים את הסופגנייה שלי 🍩</button><p id="donut-save-message" class="small-note" style="margin-top:10px">'+(donutSavedMessage||'אפשר לשנות כל בחירה וליצור שילוב חדש.')</p></div>';
+ '<div class="card center"><button class="primary" onclick="saveDonut()">שומרים את הסופגנייה שלי 🍩</button><p id="donut-save-message" class="small-note" style="margin-top:10px">'+(donutSavedMessage||'אפשר לשנות כל בחירה וליצור שילוב חדש.')+'</p></div>';
 }
 function setDonutPart(part,value){donutConfig[part]=value;renderGame();}
 function saveDonut(){savedDonutCount++;donutSavedMessage='הסופגנייה נשמרה! אפשר להכין סופגנייה נוספת.';renderGame();}
