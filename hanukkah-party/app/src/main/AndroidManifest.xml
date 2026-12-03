@@ -3,6 +3,8 @@
     <application
         android:allowBackup="false"
         android:label="מסיבת חנוכה תשפ״ז"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false"
         android:hardwareAccelerated="true">
