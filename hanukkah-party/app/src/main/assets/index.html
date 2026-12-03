@@ -205,16 +205,10 @@ const questionPool = [
  {q:"מה עשו החשמונאים לאחר שניצחו?",a:["עזבו את בית המקדש","נכנסו להיכל, מצאו שמן טהור והדליקו את המנורה","הפסיקו את ההדלקה","העבירו את המנורה לעיר אחרת"],c:1,why:"הרמב״ם מתאר את כניסתם להיכל, מציאת השמן הטהור והדלקת נרות המערכה.",source:"רמב״ם, הלכות חנוכה ג׳, ב׳"}
 ];
 const songs = [
- {id:'svivon',name:'סביבון',sub:'שיר חנוכה בעברית · 1:55',icon:'🌀',file:'audio/svivon.mp3',credit:'הקלטת Singing Sergeants, להקת חיל האוויר האמריקאית · Public Domain לפי עמוד המקור'},
- {id:'dreidel',name:'שיר הסביבון',sub:'The Dreidel Song · 1:10',icon:'🎁',file:'audio/dreidel-song.mp3',credit:'הקלטת Singing Sergeants, להקת חיל האוויר האמריקאית · Public Domain לפי עמוד המקור'},
- {id:'eightdays',name:'מחרוזת חנוכה',sub:'מחרוזת שירי חג · 5:47',icon:'🎼',file:'audio/ohanu.mp3',credit:'United States Air Force Band · Public Domain לפי עמוד המקור'}
+ {id:'sivivon',name:'סביבון',sub:'שיר חנוכה מוקלט · 1:55',icon:'🌀',file:'audio/svivon.mp3',credit:'<a href="https://commons.wikimedia.org/wiki/File:S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" style="color:#f0d18f">מקור ורישיון ב־Wikimedia Commons</a> · הקלטת להקת חיל האוויר האמריקאית'},
+ {id:'dreidel',name:'שיר הסביבון',sub:'גרסה באנגלית · 1:10',icon:'🎁',file:'audio/dreidel-song.mp3',credit:'<a href="https://commons.wikimedia.org/wiki/File:The_Dreidel_Song_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" style="color:#f0d18f">מקור ורישיון ב־Wikimedia Commons</a> · הקלטת להקת חיל האוויר האמריקאית'},
+ {id:'ohanu',name:'מחרוזת חנוכה',sub:'שירי חג · 5:47',icon:'🎼',file:'audio/ohanu.mp3',credit:'<a href="https://commons.wikimedia.org/wiki/File:USAFB_OHanukkahHanukkahPrayer.ogg" style="color:#f0d18f">מקור ורישיון ב־Wikimedia Commons</a> · הקלטת להקת חיל האוויר האמריקאית'}
 ]
-const songs = [
- {id:'sivivon',name:'סביבון',sub:'הקלטת שיר חנוכה · 1:55',icon:'🌀',url:"https://upload.wikimedia.org/wikipedia/commons/c/c7/S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",credit:'<a href="https://commons.wikimedia.org/wiki/File:S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" style="color:#f0d18f">Singing Sergeants, United States Air Force Band · מקור ורישיון</a> · Public domain'},
- {id:'dreidel',name:'שיר הסביבון',sub:'הקלטת שיר חנוכה · 1:10',icon:'🎁',url:'https://upload.wikimedia.org/wikipedia/commons/1/16/The_Dreidel_Song_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',credit:'<a href="https://commons.wikimedia.org/wiki/File:The_Dreidel_Song_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" style="color:#f0d18f">Singing Sergeants, United States Air Force Band · מקור ורישיון</a> · Public domain'},
- {id:'maoz',name:'מעוז צור',sub:'מנגינה מסורתית · 0:53',icon:'🕯️',url:'https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2d/Maoz.mid/Maoz.mid.mp3',credit:'<a href="https://commons.wikimedia.org/wiki/File:Maoz.mid" style="color:#f0d18f">Maoz.mid · Nevuchadnezzar · מקור ורישיון CC</a>'},
- {id:'ohanu',name:'מחרוזת חנוכה',sub:'שירי חנוכה · 5:47',icon:'🎶',url:'https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0a/USAFB_OHanukkahHanukkahPrayer.ogg/USAFB_OHanukkahHanukkahPrayer.ogg.mp3',credit:'<a href="https://commons.wikimedia.org/wiki/File:USAFB_OHanukkahHanukkahPrayer.ogg" style="color:#f0d18f">United States Air Force Band · מקור ורישיון</a> · Public domain'}
-];
 function nav(){
  const items=[['home','בית','⌂'],['games','משחקים','🎮'],['blessings','ברכות','🕯️'],['songs','שירים','♫'],['slides','מצגות','▣']];
  return '<div class="nav-grid">'+items.map(function(x){return '<button class="nav-btn '+(page===x[0]?'active':'')+'" onclick="go(\''+x[0]+'\')"><span class="ico">'+x[2]+'</span><span>'+x[1]+'</span></button>';}).join('')+'</div>';
