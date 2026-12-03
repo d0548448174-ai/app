@@ -147,10 +147,10 @@ const questions = [
  {q:'כמה קנים יש בחנוכייה כולל השמש?',a:['שבעה','שמונה','תשעה','עשרה'],c:2,why:'שמונה לנרות החג וקנה נוסף לשמש.'}
 ];
 const songs = [
- {id:'yemei',name:'ימי החנוכה',sub:'שיר חג קליל ושמח',opening:'יְמֵי הַחֲנֻכָּה, חֲנֻכַּת מִקְדָּשֵׁנוּ'},
- {id:'nerli',name:'נר לי',sub:'שיר קצר ומתוק לשירה יחד',opening:'נֵר לִי, נֵר לִי, נֵר לִי דַּקִּיק'},
- {id:'sivivon',name:'סביבון סוב סוב',sub:'שיר סביבונים למסיבה',opening:'סְבִיבוֹן סֹב סֹב סֹב'},
- {id:'banuh',name:'באנו חושך לגרש',sub:'שיר קצבי על אור ושמחה',opening:'בָּאנוּ חֹשֶׁךְ לְגָרֵשׁ, בְּיָדֵינוּ אוֹר וָאֵשׁ'}
+ {id:'sivivon',name:'סביבון',sub:'הקלטת שיר חנוכה · 1:55',icon:'🌀',url:"https://upload.wikimedia.org/wikipedia/commons/c/c7/S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",credit:'Singing Sergeants, United States Air Force Band · Public domain'},
+ {id:'dreidel',name:'שיר הסביבון',sub:'הקלטת שיר חנוכה · 1:10',icon:'🎁',url:'https://upload.wikimedia.org/wikipedia/commons/1/16/The_Dreidel_Song_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',credit:'Singing Sergeants, United States Air Force Band · Public domain'},
+ {id:'maoz',name:'מעוז צור',sub:'מנגינה מסורתית · 0:53',icon:'🕯️',url:'https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2d/Maoz.mid/Maoz.mid.mp3',credit:'Maoz.mid by Nevuchadnezzar · CC BY-SA 3.0 / CC BY 2.5'},
+ {id:'ohanu',name:'מחרוזת חנוכה',sub:'שירי חנוכה · 5:47',icon:'🎶',url:'https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0a/USAFB_OHanukkahHanukkahPrayer.ogg/USAFB_OHanukkahHanukkahPrayer.ogg.mp3',credit:'United States Air Force Band · Public domain'}
 ];
 function nav(){
  const items=[['home','בית','⌂'],['games','משחקים','🎮'],['blessings','ברכות','🕯️'],['songs','שירים','♫'],['slides','מצגות','▣']];
@@ -266,15 +266,11 @@ function blessingsPage(){
  '<div class="welcome-strip">הערה: הנוסח מוצג לעיון ולקריאה. קיימים הבדלי נוסח בין קהילות; במקרה הצורך יש להשתמש בנוסח הנהוג בבית.</div>';
 }
 function songsPage(){
- if(currentSongText){
-  const song=songs.find(function(x){return x.id===currentSongText;});
-  return '<div class="back-row"><button class="back-btn" onclick="currentSongText=\\'\\';render()">→ חזרה לשירים</button></div><h1 class="page-title">'+song.name+'</h1><p class="page-intro">'+song.sub+'</p><div class="card center"><div style="font-size:48px;margin:8px">🎶</div><div class="blessing-text">'+song.opening+'</div><p>שרים יחד במסיבה!</p><div class="small-note">זו שורת הפתיחה של השיר. אפשר להמשיך לשיר יחד לפי המילים המוכרות.</div><button class="secondary" style="margin-top:12px" onclick="currentSongText=\\'\\';render()">חזרה לרשימת השירים</button></div>';
- }
- return header('שירי חנוכה קלילים','בוחרים שיר ושרים יחד במסיבה')+
- '<div class="welcome-strip">🎤 אין כאן נגן מוזיקה או קבצים להעלאה — רק שירים מוכרים ושמחים שמתאימים לשירה משותפת.</div>'+
- songs.map(function(song){return '<button class="card" style="display:block;width:100%;text-align:right;color:#fff" onclick="openSong(\\''+song.id+'\\')"><div class="song-row"><div class="song-icon">🎵</div><div class="song-copy"><strong>'+song.name+'</strong><small>'+song.sub+'</small><small style="color:#f0d18f;margin-top:7px">'+song.opening+'</small></div><span style="color:#f0d18f;font-size:20px">‹</span></div></button>';}).join('');
+ return header('שירי חנוכה להשמעה','בוחרים שיר ולוחצים על הפעלה')+
+ '<div class="welcome-strip">🎵 השירים מתנגנים כקובצי MP3 ישירות מתוך האפליקציה. נדרש חיבור לאינטרנט בזמן ההשמעה.</div>'+
+ songs.map(function(song){return '<div class="card"><div class="song-row"><div class="song-icon">'+song.icon+'</div><div class="song-copy"><strong>'+song.name+'</strong><small>'+song.sub+'</small></div></div><audio controls preload="none" style="width:100%;margin-top:13px" src="'+song.url+'">הדפדפן אינו תומך בהשמעת שמע.</audio><div class="small-note" style="margin-top:7px">'+song.credit+'</div></div>';}).join('')+
+ '<div class="small-note" style="margin-top:12px">הקלטות: Wikimedia Commons. פרטי המקור והרישיון מצוינים מתחת לכל שיר.</div>';
 }
-function openSong(id){currentSongText=id;render();}
 function escapeText(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function slidesPage(){
  return header('מצגות המסיבה','כאן נשמור את מצגות חנוכה של השנים')+
