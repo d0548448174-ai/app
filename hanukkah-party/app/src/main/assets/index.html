@@ -132,7 +132,8 @@ audio{width:100%;height:40px}
 .sponsor-dialog{width:min(100%,580px);max-height:92vh;overflow:auto;border:1px solid #edc87570;border-radius:24px;padding:18px;background:linear-gradient(145deg,#1b304f,#101d32);box-shadow:0 22px 70px #0009;text-align:center}
 .sponsor-dialog h2{margin:2px 0 8px;color:#ffe8b6;font-size:25px}
 .sponsor-dialog p{margin:7px 0 13px;color:#c7d3e5;font-size:13px;line-height:1.6}
-.sponsor-video{display:block;width:100%;max-height:58vh;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:16px}
+.sponsor-video{display:block;width:100%;height:auto;max-height:64vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:16px}
+.sponsor-list-video{display:block;width:100%;height:auto;max-height:68vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:16px}
 .sponsor-close{margin-top:14px;min-width:150px}
 .sponsor-close[hidden]{display:none}
 .sponsor-page-card{text-align:center;padding:20px}
@@ -157,7 +158,6 @@ audio{width:100%;height:40px}
     <h2 id="sponsorDialogTitle">בחסות</h2>
     <p>תודה לנותני החסות על תמיכתם במסיבת חנוכה</p>
     <video id="sponsorPopupVideo" class="sponsor-video" controls playsinline preload="auto">
-      <source src="sponsor-ad.mp4" type="video/mp4">
       הדפדפן אינו תומך בהפעלת וידאו.
     </video>
     <p id="sponsorWaitMessage">אפשר יהיה לסגור את הפרסומת בעוד 5 שניות</p>
@@ -435,13 +435,23 @@ function songsPage(){
 }
 function escapeText(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function sponsorsPage(){
- return header('בחסות','סרטון נותני החסות זמין לצפייה בכל עת')+
- '<div class="card sponsor-page-card"><div class="feature-icon" style="margin:0 auto 12px">★</div><h3>בחסות</h3><p>תודה לנותני החסות על תמיכתם במסיבת חנוכה.</p><video class="sponsor-video" controls playsinline preload="metadata"><source src="sponsor-ad.mp4" type="video/mp4">הדפדפן אינו תומך בהפעלת וידאו.</video><p class="small-note">הסרטון מיועד להיות שמור בתוך האפליקציה, כך שניתן יהיה לצפות בו גם ללא אינטרנט.</p></div>';
+ return header('נותני חסות','תודה לנותני החסות על תמיכתם במסיבה')+
+ '<div class="card sponsor-page-card"><div class="feature-icon" style="margin:0 auto 12px">★</div><h3>בחסות</h3><p>נותני החסות שלנו</p></div>'+
+ '<div class="card sponsor-page-card"><h3>נותן חסות 1</h3><video class="sponsor-list-video" controls playsinline preload="metadata" src="sponsor-ad.mp4">הדפדפן אינו תומך בהפעלת וידאו.</video></div>'+
+ '<div class="card sponsor-page-card"><h3>נותן חסות 2</h3><video class="sponsor-list-video" controls playsinline preload="metadata" src="sponsor-ad-2.mp4">הדפדפן אינו תומך בהפעלת וידאו.</video></div>';
 }
 function slidesPage(){
  return header('מצגות המסיבה','כאן נשמור את מצגות חנוכה של השנים')+
  '<div class="empty-slides"><div class="empty-icon">📽️✨</div><h3>המצגות יופיעו כאן</h3><p>לעת עתה המדור מוכן וממתין לקבצים.<br>כשתשלח לי את המצגות, אשלב אותן כאן כדי שתוכל לבחור מצגת ולצפות בה מתוך האפליקציה.</p><div style="margin-top:17px"><span class="blessing-label">ממתינים למצגת הראשונה</span></div></div>';
 }
+const sponsorAds=['sponsor-ad.mp4','sponsor-ad-2.mp4'];
+let sponsorAdIndex=0;
+try{
+ const previousSponsorIndex=Number(localStorage.getItem('lastSponsorAdIndex'));
+ sponsorAdIndex=Math.floor(Math.random()*sponsorAds.length);
+ if(sponsorAds.length>1&&sponsorAdIndex===previousSponsorIndex)sponsorAdIndex=(sponsorAdIndex+1)%sponsorAds.length;
+ localStorage.setItem('lastSponsorAdIndex',String(sponsorAdIndex));
+}catch(e){sponsorAdIndex=Math.floor(Math.random()*sponsorAds.length);}
 function showSponsorAd(){
  const overlay=document.getElementById('sponsorOverlay');
  const video=document.getElementById('sponsorPopupVideo');
@@ -454,6 +464,9 @@ function showSponsorAd(){
  message.textContent='אפשר יהיה לסגור את הפרסומת בעוד 5 שניות';
  if(sponsorCloseTimer)clearTimeout(sponsorCloseTimer);
  sponsorCloseTimer=setTimeout(function(){close.hidden=false;message.textContent='אפשר לסגור את הפרסומת או להמשיך לצפות.';},5000);
+ video.pause();
+ video.src=sponsorAds[sponsorAdIndex];
+ video.load();
  video.currentTime=0;
  video.muted=false;
  video.volume=1;
