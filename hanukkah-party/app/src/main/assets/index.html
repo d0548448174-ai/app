@@ -103,6 +103,30 @@ audio{width:100%;height:40px}
 .progress span{display:block;height:100%;background:linear-gradient(90deg,#b98332,#f7dc98);border-radius:999px}
 .small-note{font-size:11px;color:#aebed4;line-height:1.6}
 .hidden{display:none!important}
+
+.memory-grid.memory-large{grid-template-columns:repeat(4,minmax(0,1fr));max-width:460px;gap:8px}
+.memory-grid.memory-large .memory-tile{min-height:68px;font-size:27px}
+.runner-canvas{display:block;width:100%;max-width:410px;height:auto;aspect-ratio:9/11;border-radius:18px;border:1px solid #dcb96750;background:#10213a;touch-action:pan-y;margin:10px auto}
+.runner-controls{display:flex;gap:10px;justify-content:center}
+.runner-control{flex:1;max-width:180px;border:1px solid #edc87555;background:#273d5d;color:#ffe8b6;border-radius:14px;padding:12px;font-weight:800}
+.piyyut-text{text-align:center;line-height:2.05;font-size:17px;color:#fff0d0}
+.piyyut-separator{height:1px;background:#edc87535;margin:18px 10px}
+.sufganiyah-preview{position:relative;width:190px;height:164px;margin:16px auto 20px;border-radius:50%;background:radial-gradient(ellipse at 34% 24%,#f8d5a0 0,#e0a45e 54%,#a66335 100%);box-shadow:inset -12px -14px 18px #633a2c45,0 15px 26px #0005;overflow:hidden}
+.sufganiyah-top{position:absolute;left:12px;right:12px;top:4px;height:92px;border-radius:50% 50% 46% 46%;background:#fff1d8;opacity:.96}
+.sufganiyah-jam{position:absolute;width:24px;height:19px;left:calc(50% - 12px);top:82px;border-radius:50%;border:3px solid #f3c27d;box-shadow:0 2px 5px #542b1e66}
+.sufganiyah-sugar{position:absolute;inset:0;pointer-events:none}
+.icing-chocolate .sufganiyah-top{background:linear-gradient(145deg,#74412c,#381b16 85%)}
+.icing-white .sufganiyah-top{background:linear-gradient(145deg,#fffef1,#e7dfc7)}
+.icing-strawberry .sufganiyah-top{background:linear-gradient(145deg,#ffb3bf,#d64f70 85%)}
+.icing-powder .sufganiyah-top{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/15px 13px,radial-gradient(circle,#f9f5e9 0 2px,transparent 3px) 7px 5px/17px 15px;opacity:.9}
+.icing-none .sufganiyah-top{display:none}
+.deco-sprinkles .sufganiyah-sugar{background:repeating-linear-gradient(28deg,transparent 0 14px,#f15d77 14px 17px,transparent 17px 28px),repeating-linear-gradient(112deg,transparent 0 17px,#69b9df 17px 20px,transparent 20px 31px);opacity:.42}
+.deco-chips .sufganiyah-sugar{background:radial-gradient(ellipse,#4b241a 0 4px,transparent 5px) 12px 17px/39px 29px}
+.deco-coconut .sufganiyah-sugar{background:radial-gradient(circle,#fff9e6 0 2px,transparent 3px) 2px 2px/12px 11px}
+.deco-nuts .sufganiyah-sugar{background:radial-gradient(ellipse,#93602c 0 4px,transparent 5px) 5px 8px/25px 19px}
+.option-list{display:flex;flex-wrap:wrap;gap:8px}
+.option-chip{border:1px solid #ffffff22;background:#ffffff09;color:#eaf0f8;border-radius:999px;padding:10px 12px;font-size:13px}
+.option-chip.selected{border-color:#f0ce82;background:#624d2d;color:#fff0c9;font-weight:800}
 @media(max-width:390px){.page-shell{padding:13px 12px 100px}.nav-grid{gap:5px}.nav-btn{min-height:68px;font-size:10px}.hero{padding:20px 17px}.feature-grid,.game-grid{gap:8px}.feature,.game-card{padding:13px}.blessing-text{font-size:17px}}
 </style>
 </head>
