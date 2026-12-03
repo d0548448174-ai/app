@@ -136,6 +136,16 @@ let candleRemaining = 12;
 let candleTimer = null;
 let uploadedAudio = [];
 let currentSongText = '';
+let quizRound = [];
+let quizSelected = -1;
+let memoryMoves = 0;
+let donutConfig = {filling:'ריבת תות',topping:'אבקת סוכר',decoration:'סוכריות צבעוניות'};
+let savedDonutCount = 0;
+let donutSavedMessage = '';
+let runnerState = null;
+let runnerFrame = null;
+let runnerKeyHandler = null;
+let runnerTouchStart = null;
 const questionPool = [
  {q:"באיזה תאריך מתחילים ימי החנוכה?",a:["כ״ה בכסלו","א׳ בכסלו","ט״ו בכסלו","כ״ה בטבת"],c:0,why:"ימי החנוכה מתחילים בכ״ה בכסלו.",source:"שבת כא ע״ב; רמב״ם, הלכות מגילה וחנוכה ג׳, ג׳"},
  {q:"כמה ימים נמשכים ימי החנוכה?",a:["שישה","שבעה","שמונה","תשעה"],c:2,why:"חנוכה נקבע לשמונה ימים.",source:"שבת כא ע״ב; רמב״ם, הלכות מגילה וחנוכה ג׳, ג׳"},
@@ -173,7 +183,7 @@ const questionPool = [
 const songs = [
  {id:'svivon',name:'סביבון',sub:'שיר חנוכה בעברית · 1:55',icon:'🌀',file:'audio/svivon.mp3',credit:'הקלטת Singing Sergeants, להקת חיל האוויר האמריקאית · Public Domain לפי עמוד המקור'},
  {id:'dreidel',name:'שיר הסביבון',sub:'The Dreidel Song · 1:10',icon:'🎁',file:'audio/dreidel-song.mp3',credit:'הקלטת Singing Sergeants, להקת חיל האוויר האמריקאית · Public Domain לפי עמוד המקור'},
- {id:'eightdays',name:'שמונת ימי חנוכה',sub:'נעימה תזמורתית · 4:01',icon:'🎼',file:'audio/eight-days.mp3',credit:'עיבוד וביצוע Concert Band, להקת חיל האוויר האמריקאית · Public Domain לפי עמוד המקור'}
+ {id:'eightdays',name:'מחרוזת חנוכה',sub:'מחרוזת שירי חג · 5:47',icon:'🎼',file:'audio/ohanu.mp3',credit:'United States Air Force Band · Public Domain לפי עמוד המקור'}
 ]
 const songs = [
  {id:'sivivon',name:'סביבון',sub:'הקלטת שיר חנוכה · 1:55',icon:'🌀',url:"https://upload.wikimedia.org/wikipedia/commons/c/c7/S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",credit:'<a href="https://commons.wikimedia.org/wiki/File:S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" style="color:#f0d18f">Singing Sergeants, United States Air Force Band · מקור ורישיון</a> · Public domain'},
@@ -207,7 +217,7 @@ function gamesPage(){
  gameCard('🍩','מעצבים סופגנייה','ממלאים, מצפים ומקשטים לפי הטעם','donut')+
  '</div>';
 }
-function gameCard(icon,title,desc,id){return '<button class="game-card" onclick="startGame(\\''+id+'\\')"><span class="big">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></button>'; }
+function gameCard(icon,title,desc,id){return '<button class="game-card" onclick="startGame(\''+id+'\')"><span class="big">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></button>'; }
 let activeGame='';
 function shuffleList(list){
  const copy=list.slice();
@@ -223,7 +233,7 @@ function startGame(id){
  if(id==='donut'){donutConfig={filling:'ריבת תות',topping:'אבקת סוכר',decoration:'סוכריות צבעוניות'};}
  renderGame();
 }
-function gameShell(title,body){return '<div class="back-row"><button class="back-btn" onclick="go(\\'games\\')">→ חזרה למשחקים</button></div><h1 class="page-title">'+title+'</h1>'+body;}
+function gameShell(title,body){return '<div class="back-row"><button class="back-btn" onclick="go(\'games\')">→ חזרה למשחקים</button></div><h1 class="page-title">'+title+'</h1>'+body;}
 function renderGame(){
  if(activeGame==='quiz') app.innerHTML=gameShell('🧠 חידון חנוכה',quizHtml());
  if(activeGame==='memory') app.innerHTML=gameShell('🧩 זיכרון החג',memoryHtml());
@@ -232,7 +242,7 @@ function renderGame(){
 }
 function quizHtml(){
  if(quizIndex>=quizRound.length){
-  return '<div class="card center"><div style="font-size:48px">🏆</div><h3>סיימתם את סבב החידון!</h3><div class="result-letter">'+quizScore+' / '+quizRound.length+'</div><p>תשובות נכונות</p><p class="small-note">מאגר החידון כולל '+questionPool.length+' שאלות מאומתות. בכל משחק נבחרות 12 שאלות בסדר משתנה.</p><button class="primary" onclick="startGame(\\'quiz\\')">סבב חדש</button></div>';
+  return '<div class="card center"><div style="font-size:48px">🏆</div><h3>סיימתם את סבב החידון!</h3><div class="result-letter">'+quizScore+' / '+quizRound.length+'</div><p>תשובות נכונות</p><p class="small-note">מאגר החידון כולל '+questionPool.length+' שאלות מאומתות. בכל משחק נבחרות 12 שאלות בסדר משתנה.</p><button class="primary" onclick="startGame(\'quiz\')">סבב חדש</button></div>';
  }
  const q=quizRound[quizIndex];
  return '<div class="card"><div class="score-pill">שאלה '+(quizIndex+1)+' מתוך '+quizRound.length+'</div><div class="score-pill">ניקוד: '+quizScore+'</div><div class="score-pill">מאגר: '+questionPool.length+' שאלות</div><div class="progress"><span style="width:'+((quizIndex/quizRound.length)*100)+'%"></span></div><div class="question">'+q.q+'</div><div class="answer-list">'+q.a.map(function(a,i){let cls='answer';if(quizAnswered&&i===q.c)cls+=' correct';if(quizAnswered&&i===quizSelected&&i!==q.c)cls+=' wrong';return '<button class="'+cls+'" '+(quizAnswered?'disabled':'')+' onclick="answerQuiz('+i+')">'+a+'</button>';}).join('')+'</div><div id="quiz-explain" class="small-note" style="margin-top:13px">'+(quizAnswered?(q.why+'<br><strong>מקור לבדיקה:</strong> '+q.source):'בחרו את התשובה הנכונה.')+'</div>'+(quizAnswered?'<button class="primary" style="margin-top:15px" onclick="nextQuiz()">'+(quizIndex===quizRound.length-1?'לתוצאות':'לשאלה הבאה')+'</button>':'')+'</div>';
@@ -246,7 +256,7 @@ function resetMemory(){
  memoryFlips=[];memoryMatched=[];memoryMoves=0;memoryLocked=false;
 }
 function memoryHtml(){
- return '<div class="card center"><div class="score-pill">זוגות שמצאתם: '+(memoryMatched.length/2)+'/12</div><div class="score-pill">מספר ניסיונות: '+memoryMoves+'</div><p>יש 24 קלפים ו־12 זוגות. פתחו בכל פעם שני קלפים ומצאו את כל סמלי החג.</p><div class="memory-grid memory-large">'+memoryDeck.map(function(icon,i){let open=memoryFlips.includes(i)||memoryMatched.includes(i);return '<button class="memory-tile '+(open?(memoryMatched.includes(i)?'done':'open'):'')+'" onclick="flipCard('+i+')">'+(open?icon:'?')+'</button>';}).join('')+'</div>'+(memoryMatched.length===24?'<div class="result-letter">כל הכבוד! מצאתם את כל הזוגות! 🎉</div><button class="primary" onclick="startGame(\\'memory\\')">משחק חדש</button>':'<button class="secondary" onclick="startGame(\\'memory\\')">ערבוב מחדש</button>')+'</div>';
+ return '<div class="card center"><div class="score-pill">זוגות שמצאתם: '+(memoryMatched.length/2)+'/12</div><div class="score-pill">מספר ניסיונות: '+memoryMoves+'</div><p>יש 24 קלפים ו־12 זוגות. פתחו בכל פעם שני קלפים ומצאו את כל סמלי החג.</p><div class="memory-grid memory-large">'+memoryDeck.map(function(icon,i){let open=memoryFlips.includes(i)||memoryMatched.includes(i);return '<button class="memory-tile '+(open?(memoryMatched.includes(i)?'done':'open'):'')+'" onclick="flipCard('+i+')">'+(open?icon:'?')+'</button>';}).join('')+'</div>'+(memoryMatched.length===24?'<div class="result-letter">כל הכבוד! מצאתם את כל הזוגות! 🎉</div><button class="primary" onclick="startGame(\'memory\')">משחק חדש</button>':'<button class="secondary" onclick="startGame(\'memory\')">ערבוב מחדש</button>')+'</div>';
 }
 function flipCard(i){
  if(memoryLocked||memoryFlips.includes(i)||memoryMatched.includes(i))return;
@@ -347,13 +357,13 @@ function donutDesignerHtml(){
  const fill=donutColors.filling[donutConfig.filling];
  const deco=donutColors.decoration[donutConfig.decoration];
  return '<div class="card center"><div class="score-pill">🍩 עיצובים ששמרתם: '+savedDonutCount+'</div><div class="sufganiyah-preview icing-'+icing+' deco-'+deco+'"><div class="sufganiyah-top"></div><div class="sufganiyah-jam" style="background:'+fill+'"></div><div class="sufganiyah-sugar"></div></div><h3 style="color:#FFE7B6;margin:8px 0">הסופגנייה שלך</h3><p>קודם בוחרים מילוי, אחר כך ציפוי וקישוט.</p></div>'+
- '<div class="card"><h3>1. בחרו מילוי</h3><div class="option-list">'+Object.keys(donutColors.filling).map(function(v){return '<button class="option-chip '+(donutConfig.filling===v?'selected':'')+'" onclick="setDonutPart(\\'filling\\',\\''+v+'\\')">'+v+'</button>';}).join('')+'</div></div>'+
- '<div class="card"><h3>2. בחרו ציפוי</h3><div class="option-list">'+Object.keys(donutColors.topping).map(function(v){return '<button class="option-chip '+(donutConfig.topping===v?'selected':'')+'" onclick="setDonutPart(\\'topping\\',\\''+v+'\\')">'+v+'</button>';}).join('')+'</div></div>'+
- '<div class="card"><h3>3. בחרו קישוט</h3><div class="option-list">'+Object.keys(donutColors.decoration).map(function(v){return '<button class="option-chip '+(donutConfig.decoration===v?'selected':'')+'" onclick="setDonutPart(\\'decoration\\',\\''+v+'\\')">'+v+'</button>';}).join('')+'</div></div>'+
- '<div class="card center"><button class="primary" onclick="saveDonut()">שומרים את הסופגנייה שלי 🍩</button><p id="donut-save-message" class="small-note" style="margin-top:10px">אפשר לשנות כל בחירה וליצור שילוב חדש.</p></div>';
+ '<div class="card"><h3>1. בחרו מילוי</h3><div class="option-list">'+Object.keys(donutColors.filling).map(function(v){return '<button class="option-chip '+(donutConfig.filling===v?'selected':'')+'" onclick="setDonutPart(\'filling\',\''+v+'\')">'+v+'</button>';}).join('')+'</div></div>'+
+ '<div class="card"><h3>2. בחרו ציפוי</h3><div class="option-list">'+Object.keys(donutColors.topping).map(function(v){return '<button class="option-chip '+(donutConfig.topping===v?'selected':'')+'" onclick="setDonutPart(\'topping\',\''+v+'\')">'+v+'</button>';}).join('')+'</div></div>'+
+ '<div class="card"><h3>3. בחרו קישוט</h3><div class="option-list">'+Object.keys(donutColors.decoration).map(function(v){return '<button class="option-chip '+(donutConfig.decoration===v?'selected':'')+'" onclick="setDonutPart(\'decoration\',\''+v+'\')">'+v+'</button>';}).join('')+'</div></div>'+
+ '<div class="card center"><button class="primary" onclick="saveDonut()">שומרים את הסופגנייה שלי 🍩</button><p id="donut-save-message" class="small-note" style="margin-top:10px">'+(donutSavedMessage||'אפשר לשנות כל בחירה וליצור שילוב חדש.')</p></div>';
 }
 function setDonutPart(part,value){donutConfig[part]=value;renderGame();}
-function saveDonut(){savedDonutCount++;renderGame();const message=document.getElementById('donut-save-message');if(message)message.textContent='נשמר! אפשר להכין סופגנייה נוספת.';}
+function saveDonut(){savedDonutCount++;donutSavedMessage='הסופגנייה נשמרה! אפשר להכין סופגנייה נוספת.';renderGame();}
 function blessingsPage(){
  return header('ברכות ופיוטי חנוכה','נוסח אשכנז — ברכות, הנרות הללו ומעוז צור')+
  '<div class="card blessing"><div class="center"><span class="blessing-label">ברכה ראשונה · בכל לילה</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה.</div></div>'+
