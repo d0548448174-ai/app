@@ -61,6 +61,16 @@ jobs:
             'https://github.com/user-attachments/assets/4ce45dac-8c58-4340-a624-995377fa9e8b'
           test -s /tmp/sponsor-source-1.mp4
           test -s /tmp/sponsor-source-2.mp4
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --output hanukkah-party/app/src/main/assets/hani-olman.jpg \
+            'https://github.com/user-attachments/assets/c6c311cf-0296-4110-bb89-45b5d0e1169e'
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --output /tmp/hanukkah-app-icon.png \
+            'https://github.com/user-attachments/assets/b984229c-ca40-45ad-859a-046a9a7888b1'
+          mkdir -p hanukkah-party/app/src/main/res/drawable-nodpi
+          cp /tmp/hanukkah-app-icon.png hanukkah-party/app/src/main/res/drawable-nodpi/ic_launcher.png
+          test -s hanukkah-party/app/src/main/assets/hani-olman.jpg
+          test -s hanukkah-party/app/src/main/res/drawable-nodpi/ic_launcher.png
           for n in 1 2; do
             ffmpeg -y -i "/tmp/sponsor-source-$n.mp4" \
               -vf "scale=480:854:force_original_aspect_ratio=decrease:flags=lanczos,pad=480:854:(ow-iw)/2:(oh-ih)/2:black,fps=15" \
