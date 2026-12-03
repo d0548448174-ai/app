@@ -151,7 +151,6 @@ audio{width:100%;height:40px}
     <div class="top-pill">✨ מהדורת החג</div>
   </div>
   <div id="app"></div>
-  <div class="bottom-note">מסיבת חנוכה תשפ״ז · מאירים את המסיבה ביחד</div>
 </main>
 <div id="sponsorOverlay" class="sponsor-overlay" aria-hidden="true">
   <section class="sponsor-dialog" role="dialog" aria-modal="true" aria-labelledby="sponsorDialogTitle">
@@ -437,6 +436,7 @@ function escapeText(s){return String(s).replace(/[&<>"']/g,function(c){return {'
 function sponsorsPage(){
  return header('נותני חסות','תודה לנותני החסות על תמיכתם במסיבה')+
  '<div class="card sponsor-page-card"><div class="feature-icon" style="margin:0 auto 12px">★</div><h3>בחסות</h3><p>נותני החסות שלנו</p></div>'+
+ '<div class="card sponsor-page-card"><img src="hani-olman.jpg" alt="חני אולמן איפור שזה את" style="display:block;width:100%;max-width:420px;max-height:420px;object-fit:contain;margin:0 auto 14px;border-radius:18px"><h3>חני אולמן- איפור שזה את</h3></div>'+
  '<div class="card sponsor-page-card"><h3>נותן חסות 1</h3><video class="sponsor-list-video" controls playsinline preload="metadata" src="sponsor-ad.mp4">הדפדפן אינו תומך בהפעלת וידאו.</video></div>'+
  '<div class="card sponsor-page-card"><h3>נותן חסות 2</h3><video class="sponsor-list-video" controls playsinline preload="metadata" src="sponsor-ad-2.mp4">הדפדפן אינו תומך בהפעלת וידאו.</video></div>';
 }
