@@ -29,7 +29,7 @@ button{cursor:pointer}
 .hero-art{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;font-size:38px;filter:drop-shadow(0 3px 10px #e9b65255)}
 .hero-art span:nth-child(2){font-size:51px}
 .hero-foot{display:flex;justify-content:center;margin-top:11px;color:#f3dba8;font-size:11px;letter-spacing:.4px}
-.nav-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:17px 0 21px}
+.nav-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:17px 0 21px}
 .nav-btn{border:1px solid #ffffff10;background:#182944;color:#dce5f2;border-radius:16px;min-height:73px;padding:10px 3px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;transition:.18s}
 .nav-btn .ico{font-size:21px;line-height:1}
 .nav-btn.active{background:linear-gradient(145deg,#f1cf83,#c28d38);color:#1a2942;border-color:#ffe4a4;box-shadow:0 7px 18px #d5a95130;font-weight:800}
@@ -127,6 +127,16 @@ audio{width:100%;height:40px}
 .option-list{display:flex;flex-wrap:wrap;gap:8px}
 .option-chip{border:1px solid #ffffff22;background:#ffffff09;color:#eaf0f8;border-radius:999px;padding:10px 12px;font-size:13px}
 .option-chip.selected{border-color:#f0ce82;background:#624d2d;color:#fff0c9;font-weight:800}
+.sponsor-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,17,.88);backdrop-filter:blur(5px)}
+.sponsor-overlay.visible{display:flex}
+.sponsor-dialog{width:min(100%,580px);max-height:92vh;overflow:auto;border:1px solid #edc87570;border-radius:24px;padding:18px;background:linear-gradient(145deg,#1b304f,#101d32);box-shadow:0 22px 70px #0009;text-align:center}
+.sponsor-dialog h2{margin:2px 0 8px;color:#ffe8b6;font-size:25px}
+.sponsor-dialog p{margin:7px 0 13px;color:#c7d3e5;font-size:13px;line-height:1.6}
+.sponsor-video{display:block;width:100%;max-height:58vh;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:16px}
+.sponsor-close{margin-top:14px;min-width:150px}
+.sponsor-close[hidden]{display:none}
+.sponsor-page-card{text-align:center;padding:20px}
+@media(max-width:520px){.nav-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:390px){.page-shell{padding:13px 12px 100px}.nav-grid{gap:5px}.nav-btn{min-height:68px;font-size:10px}.hero{padding:20px 17px}.feature-grid,.game-grid{gap:8px}.feature,.game-card{padding:13px}.blessing-text{font-size:17px}}
 </style>
 </head>
@@ -142,6 +152,18 @@ audio{width:100%;height:40px}
   <div id="app"></div>
   <div class="bottom-note">מסיבת חנוכה תשפ״ז · מאירים את המסיבה ביחד</div>
 </main>
+<div id="sponsorOverlay" class="sponsor-overlay" aria-hidden="true">
+  <section class="sponsor-dialog" role="dialog" aria-modal="true" aria-labelledby="sponsorDialogTitle">
+    <h2 id="sponsorDialogTitle">בחסות</h2>
+    <p>תודה לנותני החסות על תמיכתם במסיבת חנוכה</p>
+    <video id="sponsorPopupVideo" class="sponsor-video" controls playsinline preload="auto">
+      <source src="sponsor-ad.mp4" type="video/mp4">
+      הדפדפן אינו תומך בהפעלת וידאו.
+    </video>
+    <p id="sponsorWaitMessage">אפשר יהיה לסגור את הפרסומת בעוד 5 שניות</p>
+    <button id="sponsorClose" class="primary sponsor-close" onclick="closeSponsorAd()" hidden>סגירת הפרסומת</button>
+  </section>
+</div>
 <script>
 const app = document.getElementById('app');
 let page = 'home';
@@ -170,6 +192,7 @@ let runnerState = null;
 let runnerFrame = null;
 let runnerKeyHandler = null;
 let runnerTouchStart = null;
+let sponsorCloseTimer = null;
 const questionPool = [
  {q:"באיזה תאריך מתחילים ימי החנוכה?",a:["כ״ה בכסלו","א׳ בכסלו","ט״ו בכסלו","כ״ה בטבת"],c:0,why:"ימי החנוכה מתחילים בכ״ה בכסלו.",source:"שבת כא ע״ב; רמב״ם, הלכות מגילה וחנוכה ג׳, ג׳"},
  {q:"כמה ימים נמשכים ימי החנוכה?",a:["שישה","שבעה","שמונה","תשעה"],c:2,why:"חנוכה נקבע לשמונה ימים.",source:"שבת כא ע״ב; רמב״ם, הלכות מגילה וחנוכה ג׳, ג׳"},
@@ -210,7 +233,7 @@ const songs = [
  {id:'eightdays',name:'שמונה ימי חנוכה',sub:'שיר חנוכה · 4:01',icon:'🎼',file:'audio/eight-days.mp3',credit:'<a href="https://commons.wikimedia.org/wiki/File:The_Eight_Days_of_Hanukkah_-_Concert_Band_-_United_States_Air_Force_Band.mp3" style="color:#f0d18f">מקור ורישיון ב־Wikimedia Commons</a> · הקלטת תזמורת חיל האוויר האמריקאית'}
 ]
 function nav(){
- const items=[['home','בית','⌂'],['games','משחקים','🎮'],['blessings','ברכות','🕯️'],['songs','שירים','♫'],['slides','מצגות','▣']];
+ const items=[['home','בית','⌂'],['games','משחקים','🎮'],['blessings','ברכות','🕯️'],['songs','שירים','♫'],['slides','מצגות','▣'],['sponsors','נותני חסות','★']];
  return '<div class="nav-grid">'+items.map(function(x){return '<button class="nav-btn '+(page===x[0]?'active':'')+'" onclick="go(\''+x[0]+'\')"><span class="ico">'+x[2]+'</span><span>'+x[1]+'</span></button>';}).join('')+'</div>';
 }
 function go(next){stopRunner();activeGame='';page=next;render();window.scrollTo(0,0);}
@@ -411,14 +434,46 @@ function songsPage(){
  '<div class="small-note" style="margin-top:12px">קובצי השמע נארזים בתוך קובץ ההתקנה של האפליקציה.</div>';
 }
 function escapeText(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function sponsorsPage(){
+ return header('בחסות','סרטון נותני החסות זמין לצפייה בכל עת')+
+ '<div class="card sponsor-page-card"><div class="feature-icon" style="margin:0 auto 12px">★</div><h3>בחסות</h3><p>תודה לנותני החסות על תמיכתם במסיבת חנוכה.</p><video class="sponsor-video" controls playsinline preload="metadata"><source src="sponsor-ad.mp4" type="video/mp4">הדפדפן אינו תומך בהפעלת וידאו.</video><p class="small-note">הסרטון מיועד להיות שמור בתוך האפליקציה, כך שניתן יהיה לצפות בו גם ללא אינטרנט.</p></div>';
+}
 function slidesPage(){
  return header('מצגות המסיבה','כאן נשמור את מצגות חנוכה של השנים')+
  '<div class="empty-slides"><div class="empty-icon">📽️✨</div><h3>המצגות יופיעו כאן</h3><p>לעת עתה המדור מוכן וממתין לקבצים.<br>כשתשלח לי את המצגות, אשלב אותן כאן כדי שתוכל לבחור מצגת ולצפות בה מתוך האפליקציה.</p><div style="margin-top:17px"><span class="blessing-label">ממתינים למצגת הראשונה</span></div></div>';
 }
+function showSponsorAd(){
+ const overlay=document.getElementById('sponsorOverlay');
+ const video=document.getElementById('sponsorPopupVideo');
+ const close=document.getElementById('sponsorClose');
+ const message=document.getElementById('sponsorWaitMessage');
+ if(!overlay||!video||!close)return;
+ overlay.classList.add('visible');
+ overlay.setAttribute('aria-hidden','false');
+ close.hidden=true;
+ message.textContent='אפשר יהיה לסגור את הפרסומת בעוד 5 שניות';
+ if(sponsorCloseTimer)clearTimeout(sponsorCloseTimer);
+ sponsorCloseTimer=setTimeout(function(){close.hidden=false;message.textContent='אפשר לסגור את הפרסומת או להמשיך לצפות.';},5000);
+ video.currentTime=0;
+ video.muted=false;
+ video.volume=1;
+ const attempt=video.play();
+ if(attempt&&typeof attempt.catch==='function'){
+  attempt.catch(function(){message.textContent='לחצו על סמל ההפעלה כדי לצפות בסרטון. כפתור הסגירה יופיע בעוד 5 שניות.';});
+ }
+}
+function closeSponsorAd(){
+ const overlay=document.getElementById('sponsorOverlay');
+ const video=document.getElementById('sponsorPopupVideo');
+ if(sponsorCloseTimer){clearTimeout(sponsorCloseTimer);sponsorCloseTimer=null;}
+ if(video){video.pause();video.currentTime=0;}
+ if(overlay){overlay.classList.remove('visible');overlay.setAttribute('aria-hidden','true');}
+}
 function render(){
- app.innerHTML=nav()+(page==='home'?homePage():page==='games'?gamesPage():page==='blessings'?blessingsPage():page==='songs'?songsPage():slidesPage());
+ app.innerHTML=nav()+(page==='home'?homePage():page==='games'?gamesPage():page==='blessings'?blessingsPage():page==='songs'?songsPage():page==='slides'?slidesPage():sponsorsPage());
 }
 render();
+setTimeout(showSponsorAd,30000);
 </script>
 </body>
 </html>
