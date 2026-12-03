@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1427">
+<title>מסיבת חנוכה תשפ״ז</title>
+<style>
+:root{--bg:#0b1427;--panel:#14233d;--panel2:#1b2e4d;--gold:#efc873;--gold2:#c8943c;--cream:#fff2d4;--muted:#b9c7dc;--line:rgba(239,200,115,.18);--green:#9bd2b0;--red:#ed9b91}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -12%,#263b60 0%,#0b1427 55%);color:#f8f4eb;font-family:Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.page-shell{max-width:720px;margin:0 auto;padding:18px 16px 108px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#f6d991,#b87a29);color:#1c2940;font-size:25px;box-shadow:0 8px 25px #0005}
+.brand-name{font-weight:800;font-size:17px;color:var(--cream)}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.top-pill{border:1px solid var(--line);color:var(--gold);padding:8px 11px;border-radius:999px;font-size:11px;white-space:nowrap;background:#ffffff08}
+.hero{position:relative;overflow:hidden;border:1px solid rgba(239,200,115,.26);border-radius:27px;padding:24px 21px 20px;background:linear-gradient(135deg,rgba(40,61,96,.96),rgba(17,31,54,.98));box-shadow:0 18px 45px #0003}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#f9db91aa 0,transparent 68%)}
+.hero:before{width:155px;height:155px;left:-48px;top:-50px;opacity:.55}
+.hero:after{width:120px;height:120px;right:-50px;bottom:-55px;opacity:.35}
+.hero-kicker{color:var(--gold);font-size:12px;letter-spacing:.6px;font-weight:700}
+.hero h1{font-size:clamp(29px,7vw,43px);line-height:1.12;margin:10px 0 7px;color:#fff1cf}
+.hero p{margin:0;color:#d4deed;font-size:14px;line-height:1.6}
+.hero-art{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;font-size:38px;filter:drop-shadow(0 3px 10px #e9b65255)}
+.hero-art span:nth-child(2){font-size:51px}
+.hero-foot{display:flex;justify-content:center;margin-top:11px;color:#f3dba8;font-size:11px;letter-spacing:.4px}
+.nav-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:17px 0 21px}
+.nav-btn{border:1px solid #ffffff10;background:#182944;color:#dce5f2;border-radius:16px;min-height:73px;padding:10px 3px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;transition:.18s}
+.nav-btn .ico{font-size:21px;line-height:1}
+.nav-btn.active{background:linear-gradient(145deg,#f1cf83,#c28d38);color:#1a2942;border-color:#ffe4a4;box-shadow:0 7px 18px #d5a95130;font-weight:800}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:21px 2px 12px}
+.section-head h2{font-size:20px;color:var(--cream);margin:0}
+.section-head p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:700}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.feature{background:linear-gradient(145deg,#1b304f,#14233c);border:1px solid #ffffff12;border-radius:21px;padding:16px;min-height:128px;text-align:right;color:#fff;display:flex;flex-direction:column;align-items:flex-start;gap:7px;box-shadow:0 8px 24px #0002}
+.feature:active,.game-card:active{transform:scale(.985)}
+.feature-icon{width:39px;height:39px;border-radius:13px;background:#edc8751c;border:1px solid #edc87530;display:grid;place-items:center;font-size:22px}
+.feature strong{font-size:15px;color:#fff0ce}
+.feature small{font-size:11px;color:var(--muted);line-height:1.45}
+.welcome-strip{margin-top:14px;padding:14px 15px;border-radius:18px;background:linear-gradient(100deg,#3a3040,#252b43);border:1px solid #f2cf7c22;color:#f5e7ca;font-size:12px;line-height:1.6}
+.page-title{font-size:26px;color:var(--cream);margin:4px 0 6px}
+.page-intro{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+.card{background:linear-gradient(145deg,#1a2d4b,#13223b);border:1px solid #ffffff12;border-radius:21px;padding:17px;margin:11px 0;box-shadow:0 9px 25px #0002}
+.card h3{margin:0 0 8px;color:#ffedc5;font-size:17px}
+.card p{color:#c7d3e5;font-size:13px;line-height:1.65;margin:5px 0}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.game-card{border:1px solid #ffffff12;background:linear-gradient(145deg,#213858,#14253f);border-radius:20px;padding:17px 14px;text-align:right;color:#fff;min-height:142px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.game-card .big{font-size:31px}
+.game-card strong{font-size:15px;color:#ffedc5}
+.game-card small{color:#bdcbe0;font-size:11px;line-height:1.5}
+.primary{border:0;border-radius:14px;background:linear-gradient(145deg,#f4d68f,#c28c37);color:#1b2a42;font-weight:800;padding:12px 17px;box-shadow:0 6px 18px #d6a94b22}
+.secondary{border:1px solid #edc87548;background:#ffffff08;color:#f4d994;border-radius:14px;padding:11px 15px;font-weight:700}
+.ghost{background:transparent;border:1px solid #ffffff22;border-radius:12px;color:#dfe7f3;padding:9px 12px}
+.center{text-align:center}
+.dreidel-stage{display:flex;align-items:center;justify-content:center;min-height:168px}
+.dreidel{font-size:88px;display:inline-block;filter:drop-shadow(0 8px 16px #efc87345)}
+.spin{animation:spin .72s cubic-bezier(.2,.7,.25,1)}
+@keyframes spin{0%{transform:rotate(0) scale(.85)}100%{transform:rotate(1080deg) scale(1)}}
+.result-letter{font-size:52px;color:var(--gold);font-weight:900;margin:8px}
+.score-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line);color:#f4d994;padding:8px 12px;font-size:13px;margin:3px}
+.question{font-size:19px;color:#fff0cf;line-height:1.5;margin:8px 0 15px}
+.answer-list{display:grid;gap:9px}
+.answer{border:1px solid #ffffff19;background:#ffffff09;color:#eaf0f7;border-radius:14px;padding:13px;text-align:right}
+.answer.correct{background:#214a3e;border-color:#7cc79e;color:#dcffe9}
+.answer.wrong{background:#4b2c35;border-color:#d98989;color:#ffe1dd}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:410px;margin:16px auto}
+.memory-tile{aspect-ratio:1;border:1px solid #edc87540;border-radius:16px;background:linear-gradient(140deg,#304765,#1c2e49);font-size:28px;color:#fff;display:grid;place-items:center}
+.memory-tile.open,.memory-tile.done{background:linear-gradient(140deg,#f5d88f,#ba8535);color:#1b2940}
+.candle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+.candle-tile{min-height:85px;border:1px solid #ffffff17;background:#ffffff09;border-radius:16px;color:#e9e0cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.candle-flame{font-size:25px;opacity:.23;filter:grayscale(1)}
+.candle-tile.lit{background:#5a4628;border-color:#f4d58b;color:#fff2ce}
+.candle-tile.lit .candle-flame{opacity:1;filter:none;text-shadow:0 0 16px #ffcf5d}
+.blessing{padding:18px 16px}
+.blessing-label{display:inline-block;background:#e9c7781c;color:#f4d58e;border:1px solid #e9c77835;border-radius:999px;padding:5px 9px;font-size:11px;margin-bottom:9px}
+.blessing-text{font-size:19px;line-height:2.05;color:#fff2d7;text-align:center;font-weight:600}
+.blessing-note{font-size:11px;color:#afc0d7;text-align:center;margin-top:10px}
+.song-row{display:flex;align-items:center;gap:12px}
+.song-icon{width:48px;height:48px;border-radius:15px;background:#edc8751c;display:grid;place-items:center;font-size:24px;flex:none}
+.song-copy{flex:1;min-width:0}
+.song-copy strong{display:block;color:#fff0cf;font-size:15px}
+.song-copy small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.lyrics{white-space:pre-line;line-height:2.05;font-size:17px;color:#fff0d0;text-align:center}
+.upload-label{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:1px dashed #e9c77870;background:#ffffff07;border-radius:16px;color:#f4d58e;padding:16px;font-weight:700}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.audio-item{padding:13px;border-radius:15px;background:#ffffff08;margin-top:9px;border:1px solid #ffffff10}
+.audio-item strong{display:block;font-size:13px;margin-bottom:8px;overflow-wrap:anywhere}
+audio{width:100%;height:40px}
+.empty-slides{border:1px dashed #dcb96765;border-radius:22px;padding:29px 18px;text-align:center;background:#ffffff05;margin-top:16px}
+.empty-icon{font-size:50px;margin-bottom:12px}
+.empty-slides h3{color:#ffedc5;font-size:18px;margin:0 0 8px}
+.empty-slides p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.bottom-note{text-align:center;color:#879bb8;font-size:10px;margin-top:25px}
+.back-row{margin:4px 0 14px}
+.back-btn{border:0;background:transparent;color:#f0d18f;padding:6px 0;font-weight:700}
+.progress{height:8px;background:#ffffff15;border-radius:999px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#b98332,#f7dc98);border-radius:999px}
+.small-note{font-size:11px;color:#aebed4;line-height:1.6}
+.hidden{display:none!important}
+@media(max-width:390px){.page-shell{padding:13px 12px 100px}.nav-grid{gap:5px}.nav-btn{min-height:68px;font-size:10px}.hero{padding:20px 17px}.feature-grid,.game-grid{gap:8px}.feature,.game-card{padding:13px}.blessing-text{font-size:17px}}
+</style>
+</head>
+<body>
+<main class="page-shell">
+  <div class="topline">
+    <div class="brand">
+      <div class="brand-mark">🕎</div>
+      <div><div class="brand-name">חנוכה ביחד</div><div class="brand-sub">מסיבת חנוכה תשפ״ז</div></div>
+    </div>
+    <div class="top-pill">✨ מהדורת החג</div>
+  </div>
+  <div id="app"></div>
+  <div class="bottom-note">מסיבת חנוכה תשפ״ז · מאירים את המסיבה ביחד</div>
+</main>
+<script>
+const app = document.getElementById('app');
+let page = 'home';
+let tokens = 10;
+let spinning = false;
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let memoryDeck = [];
+let memoryFlips = [];
+let memoryMatched = [];
+let memoryLocked = false;
+let candleLit = [];
+let candleActive = false;
+let candleRemaining = 12;
+let candleTimer = null;
+let uploadedAudio = [];
+let currentSongText = '';
+const questions = [
+ {q:'כמה נרות מדליקים בסך הכול בכל שמונת ימי חנוכה, בלי השמשים?',a:['36','40','44','32'],c:2,why:'בכל יום מוסיפים נר: 1 ועוד 2 וכן הלאה, ובסך הכול 36 נרות.'},
+ {q:'כמה ימים נמשך חג החנוכה?',a:['שישה','שבעה','שמונה','תשעה'],c:2,why:'חג החנוכה נמשך שמונה ימים.'},
+ {q:'איך נקרא הנס הקשור לפך השמן?',a:['השמן הספיק לשמונה ימים','הנרות לא כבו לעולם','השמן הפך למים','נמצאו שמונה פכים'],c:0,why:'השמן שהיה בפך הספיק להדלקה במשך שמונה ימים.'},
+ {q:'מה מוסיפים בתפילה ובברכת המזון בימי חנוכה?',a:['על הניסים','יעלה ויבוא','עננו','אב הרחמים'],c:0,why:'בחנוכה אומרים ומזכירים את על הניסים.'},
+ {q:'איזה כלי משמש להדלקת נרות החג?',a:['מנורה של שבעה קנים','חנוכייה של שמונה נרות ושמש','פמוט של שני נרות','עששית'],c:1,why:'בחנוכייה יש מקום לשמונה נרות ולשמש.'},
+ {q:'איזו אות מופיעה על סביבון בארץ ישראל במקום ש׳?',a:['פ׳','צ׳','כ׳','ת׳'],c:1,why:'בארץ ישראל מופיעות האותיות נ ג ה פ – נס גדול היה פה.'},
+ {q:'מהו היום הראשון של חנוכה?',a:['כ״ה בכסלו','א׳ בטבת','י״ד בכסלו','כ״ה בטבת'],c:0,why:'חנוכה מתחיל בכ״ה בכסלו.'},
+ {q:'כמה קנים יש בחנוכייה כולל השמש?',a:['שבעה','שמונה','תשעה','עשרה'],c:2,why:'שמונה לנרות החג וקנה נוסף לשמש.'}
+];
+const songs = [
+ {id:'maoz',name:'מעוז צור',sub:'פיוט חנוכה מסורתי',text:'מָעוֹז צוּר יְשׁוּעָתִי לְךָ נָאֶה לְשַׁבֵּחַ\nתִּכּוֹן בֵּית תְּפִלָּתִי וְשָׁם תּוֹדָה נְזַבֵּחַ\nלְעֵת תָּכִין מַטְבֵּחַ מִצָּר הַמְנַבֵּחַ\nאָז אֶגְמֹר בְּשִׁיר מִזְמוֹר חֲנֻכַּת הַמִּזְבֵּחַ\n\nרָעוֹת שָׂבְעָה נַפְשִׁי בְּיָגוֹן כֹּחִי כִּלָּה\nחַיַּי מָרְרוּ בְּקוֹשִׁי בְּשִׁעְבּוּד מַלְכוּת עֶגְלָה\nוּבְיָדוֹ הַגְּדוֹלָה הוֹצִיא אֶת הַסְּגֻלָּה\nחֵיל פַּרְעֹה וְכָל זַרְעוֹ יָרְדוּ כְּאֶבֶן בִּמְצוּלָה\n\nדְּבִיר קָדְשׁוֹ הֱבִיאַנִי וְגַם שָׁם לֹא שָׁקַטְתִּי\nוּבָא נוֹגֵשׂ וְהִגְלַנִי כִּי זָרִים עָבַדְתִּי\nוְיֵין רַעַל מָסַכְתִּי כִּמְעַט שֶׁעָבַרְתִּי\nקֵץ בָּבֶל זְרֻבָּבֶל לְקֵץ שִׁבְעִים נוֹשָׁעְתִּי\n\nכְּרוֹת קוֹמַת בְּרוֹשׁ בִּקֵּשׁ אֲגָגִי בֶּן הַמְּדָתָא\nוְנִהְיְתָה לוֹ לְפַח וּלְמוֹקֵשׁ וְגַאֲוָתוֹ נִשְׁבָּתָה\nרֹאשׁ יְמִינִי נִשֵּׂאתָ וְאוֹיֵב שְׁמוֹ מָחִיתָ\nרֹב בָּנָיו וְקִנְיָנָיו עַל הָעֵץ תָּלִיתָ\n\nיְוָנִים נִקְבְּצוּ עָלַי אֲזַי בִּימֵי חַשְׁמַנִּים\nוּפָרְצוּ חוֹמוֹת מִגְדָּלַי וְטִמְּאוּ כָּל הַשְּׁמָנִים\nוּמִנּוֹתַר קַנְקַנִּים נַעֲשָׂה נֵס לַשּׁוֹשַׁנִּים\nבְּנֵי בִינָה יְמֵי שְׁמוֹנָה קָבְעוּ שִׁיר וּרְנָנִים\n\nחֲשׂוֹף זְרוֹעַ קָדְשֶׁךָ וְקָרֵב קֵץ הַיְשׁוּעָה\nנְקֹם נִקְמַת דַּם עֲבָדֶיךָ מֵאֻמָּה הָרְשָׁעָה\nכִּי אָרְכָה לָנוּ הַשָּׁעָה וְאֵין קֵץ לִימֵי הָרָעָה\nדְּחֵה אַדְמוֹן בְּצֵל צַלְמוֹן הָקֵם לָנוּ רוֹעִים שִׁבְעָה'},
+ {id:'hanerot',name:'הנרות הללו',sub:'נוסח ההודאה של ימי חנוכה',text:'הַנֵּרוֹת הַלָּלוּ אָנוּ מַדְלִיקִין\nעַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת\nוְעַל הַתְּשׁוּעוֹת וְעַל הַמִּלְחָמוֹת\nשֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ\nבַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה\n\nעַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים\nוְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה\nהַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם\nוְאֵין לָנוּ רְשׁוּת לְהִשְׁתַּמֵּשׁ בָּהֶם\nאֶלָּא לִרְאוֹתָם בִּלְבָד\nכְּדֵי לְהוֹדוֹת וּלְהַלֵּל לְשִׁמְךָ הַגָּדוֹל\nעַל נִסֶּיךָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעָתֶךָ'}
+];
+function nav(){
+ const items=[['home','בית','⌂'],['games','משחקים','🎮'],['blessings','ברכות','🕯️'],['songs','שירים','♫'],['slides','מצגות','▣']];
+ return '<div class="nav-grid">'+items.map(function(x){return '<button class="nav-btn '+(page===x[0]?'active':'')+'" onclick="go(\''+x[0]+'\')"><span class="ico">'+x[2]+'</span><span>'+x[1]+'</span></button>';}).join('')+'</div>';
+}
+function go(next){page=next;render();window.scrollTo(0,0);}
+function header(title,desc){return '<div class="section-head"><div><div class="eyebrow">חנוכה תשפ״ז</div><h2>'+title+'</h2><p>'+desc+'</p></div></div>';}
+function homePage(){
+ return '<section class="hero"><div class="hero-kicker">✨ שמונה ימים של אור ושמחה</div><h1>מסיבת חנוכה<br>תשפ״ז</h1><p>משחקים, ברכות, שירים ומצגות —<br>כל החגיגה במקום אחד.</p><div class="hero-art"><span>✨</span><span>🕎</span><span>✨</span></div><div class="hero-foot">בואו להאיר את המסיבה ביחד</div></section>'+
+ header('מה עושים עכשיו?','בחרו פעילות ותתחילו ליהנות')+
+ '<div class="feature-grid">'+
+ feature('🎮','משחקי חנוכה','ארבעה משחקים קטנים לכל המשתתפים','games')+
+ feature('🕯️','ברכות ההדלקה','הברכות מסודרות לקריאה נוחה','blessings')+
+ feature('🎵','שירים ופיוטים','פיוטים מסורתיים ונגן לקובצי שמע','songs')+
+ feature('📽️','מצגות המסיבה','כאן יופיעו המצגות שתשלח בהמשך','slides')+
+ '</div><div class="welcome-strip">🌟 מוכנים למסיבה? בחרו משחק, קראו את הברכות או פתחו את פיוטי החג. לשונית המצגות כבר מוכנה, ונוסיף אליה את הקבצים כשיגיעו.</div>';
+}
+function feature(icon,title,desc,target){return '<button class="feature" onclick="go(\''+target+'\')"><span class="feature-icon">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></button>';}
+function gamesPage(){
+ return header('משחקי חנוכה','בחרו משחק והתחילו לצבור נקודות')+
+ '<div class="game-grid">'+
+ gameCard('🌀','סביבון מנצח','מסובבים סביבון ומגלים מה יצא','dreidel')+
+ gameCard('🧠','חידון חנוכה','שאלות קצרות — כמה תשובות תדעו?','quiz')+
+ gameCard('🧩','זיכרון החג','מצאו את כל זוגות הסמלים','memory')+
+ gameCard('🕯️','מדליקים במהירות','אתגר זריז: הדליקו את כל הנרות בזמן','candles')+
+ '</div>';
+}
+function gameCard(icon,title,desc,id){return '<button class="game-card" onclick="startGame(\''+id+'\')"><span class="big">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></button>';}
+let activeGame='';
+function startGame(id){
+ activeGame=id;
+ if(id==='quiz'){quizIndex=0;quizScore=0;quizAnswered=false;}
+ if(id==='memory'){resetMemory();}
+ if(id==='candles'){stopCandleTimer();candleLit=Array(8).fill(false);candleActive=false;candleRemaining=12;}
+ renderGame();
+}
+function gameShell(title,body){return '<div class="back-row"><button class="back-btn" onclick="go(\'games\')">→ חזרה למשחקים</button></div><h1 class="page-title">'+title+'</h1>'+body;}
+function renderGame(){
+ if(activeGame==='dreidel') app.innerHTML=gameShell('🌀 סביבון מנצח',dreidelHtml());
+ if(activeGame==='quiz') app.innerHTML=gameShell('🧠 חידון חנוכה',quizHtml());
+ if(activeGame==='memory') app.innerHTML=gameShell('🧩 זיכרון החג',memoryHtml());
+ if(activeGame==='candles') app.innerHTML=gameShell('🕯️ מדליקים במהירות',candlesHtml());
+}
+function dreidelHtml(){
+ return '<div class="card center"><div class="score-pill">🪙 האסימונים שלך: <strong id="token-count">'+tokens+'</strong></div><div class="dreidel-stage"><div id="dreidel" class="dreidel">🌀</div></div><div id="spin-result" class="result-letter">מוכנים?</div><p id="spin-description">לחצו על הכפתור כדי לסובב את הסביבון.</p><button class="primary" onclick="spinDreidel()">סובבו את הסביבון</button><div class="small-note" style="margin-top:15px">נ — לא קורה דבר · ג — מקבלים 3 אסימונים · ה — מקבלים אסימון אחד · ש/פ — נותנים אסימון אחד.</div><button class="ghost" style="margin-top:14px" onclick="tokens=10;renderGame()">התחלה מחדש</button></div>';
+}
+function spinDreidel(){
+ if(spinning)return;
+ spinning=true;
+ const d=document.getElementById('dreidel');const result=document.getElementById('spin-result');const desc=document.getElementById('spin-description');
+ d.classList.remove('spin');void d.offsetWidth;d.classList.add('spin');result.textContent='...';desc.textContent='הסביבון מסתובב';
+ const options=[['נ','נישט — הפעם לא משתנה מספר האסימונים.'],['ג','גאנץ — קיבלתם 3 אסימונים!'],['ה','האלב — קיבלתם אסימון אחד!'],['ש','שטעל — נותנים אסימון אחד.']];
+ const chosen=options[Math.floor(Math.random()*options.length)];
+ setTimeout(function(){
+   if(chosen[0]==='ג')tokens+=3;
+   if(chosen[0]==='ה')tokens+=1;
+   if(chosen[0]==='ש')tokens=Math.max(0,tokens-1);
+   result.textContent=chosen[0];desc.textContent=chosen[1];
+   document.getElementById('token-count').textContent=tokens;
+   spinning=false;
+ },740);
+}
+function quizHtml(){
+ if(quizIndex>=questions.length){return '<div class="card center"><div style="font-size:48px">🏆</div><h3>סיימתם את החידון!</h3><div class="result-letter">'+quizScore+' / '+questions.length+'</div><p>תשובות נכונות</p><button class="primary" onclick="startGame(\'quiz\')">משחק חדש</button></div>';}
+ const q=questions[quizIndex];
+ return '<div class="card"><div class="score-pill">שאלה '+(quizIndex+1)+' מתוך '+questions.length+'</div><div class="score-pill">ניקוד: '+quizScore+'</div><div class="progress"><span style="width:'+((quizIndex/questions.length)*100)+'%"></span></div><div class="question">'+q.q+'</div><div class="answer-list">'+q.a.map(function(a,i){let cls='answer';if(quizAnswered&&i===q.c)cls+=' correct';return '<button class="'+cls+'" '+(quizAnswered?'disabled':'')+' onclick="answerQuiz('+i+')">'+a+'</button>';}).join('')+'</div><div id="quiz-explain" class="small-note" style="margin-top:13px">'+(quizAnswered?q.why:'בחרו את התשובה הנכונה.')+'</div>'+(quizAnswered?'<button class="primary" style="margin-top:15px" onclick="nextQuiz()">'+(quizIndex===questions.length-1?'לסיום':'לשאלה הבאה')+'</button>':'')+'</div>';
+}
+function answerQuiz(i){if(quizAnswered)return;quizAnswered=true;if(i===questions[quizIndex].c)quizScore++;renderGame();}
+function nextQuiz(){quizIndex++;quizAnswered=false;renderGame();}
+function resetMemory(){
+ const icons=['🕎','🌀','🕯️','🍩','⭐','🪙'];
+ memoryDeck=icons.slice(0,4).concat(icons.slice(0,4)).sort(function(){return Math.random()-.5;});
+ memoryFlips=[];memoryMatched=[];memoryLocked=false;
+}
+function memoryHtml(){
+ return '<div class="card center"><div class="score-pill">זוגות שמצאתם: '+memoryMatched.length+'/4</div><p>פתחו בכל פעם שני קלפים ונסו למצוא זוגות זהים.</p><div class="memory-grid">'+memoryDeck.map(function(icon,i){let open=memoryFlips.includes(i)||memoryMatched.includes(i);return '<button class="memory-tile '+(open?(memoryMatched.includes(i)?'done':'open'):'')+'" onclick="flipCard('+i+')">'+(open?icon:'?')+'</button>';}).join('')+'</div>'+(memoryMatched.length===8?'<div class="result-letter">כל הכבוד! 🎉</div><button class="primary" onclick="startGame(\'memory\')">משחק חדש</button>':'<button class="secondary" onclick="startGame(\'memory\')">ערבוב מחדש</button>')+'</div>';
+}
+function flipCard(i){
+ if(memoryLocked||memoryFlips.includes(i)||memoryMatched.includes(i))return;
+ memoryFlips.push(i);
+ if(memoryFlips.length===2){
+  memoryLocked=true;
+  if(memoryDeck[memoryFlips[0]]===memoryDeck[memoryFlips[1]]){
+   memoryMatched=memoryMatched.concat(memoryFlips);memoryFlips=[];memoryLocked=false;renderGame();
+  }else{
+   renderGame();
+   setTimeout(function(){memoryFlips=[];memoryLocked=false;renderGame();},850);
+  }
+ }else renderGame();
+}
+function candlesHtml(){
+ return '<div class="card center"><div class="score-pill">⏱️ זמן שנותר: <strong id="candle-time">'+candleRemaining+'</strong> שניות</div><div class="score-pill">🕯️ נרות שהודלקו: '+candleLit.filter(Boolean).length+'/8</div><p>לחצו על כל נר כדי להדליק אותו לפני שהזמן מסתיים.</p><div class="candle-grid">'+candleLit.map(function(lit,i){return '<button class="candle-tile '+(lit?'lit':'')+'" onclick="lightCandle('+i+')" '+(!candleActive||lit?'disabled':'')+'><span class="candle-flame">🔥</span><span>נר '+(i+1)+'</span></button>';}).join('')+'</div>'+(candleActive?'':(candleLit.every(Boolean)?'<div class="result-letter">הצלחתם! 🎉</div>':'<p class="small-note">לחצו על התחלה כדי להתחיל את האתגר.</p>'))+'<button class="primary" onclick="startCandleChallenge()">'+(candleActive?'האתגר מתנהל...':'התחלת האתגר')+'</button></div>';
+}
+function stopCandleTimer(){if(candleTimer){clearInterval(candleTimer);candleTimer=null;}}
+function startCandleChallenge(){
+ stopCandleTimer();candleLit=Array(8).fill(false);candleActive=true;candleRemaining=12;renderGame();
+ candleTimer=setInterval(function(){
+  candleRemaining--;const t=document.getElementById('candle-time');if(t)t.textContent=candleRemaining;
+  if(candleRemaining<=0){stopCandleTimer();candleActive=false;renderGame();}
+ },1000);
+}
+function lightCandle(i){
+ if(!candleActive||candleLit[i])return;
+ candleLit[i]=true;
+ if(candleLit.every(Boolean)){stopCandleTimer();candleActive=false;}
+ renderGame();
+}
+function blessingsPage(){
+ return header('ברכות ההדלקה','נוסח מסודר לקריאה בנחת')+
+ '<div class="card blessing"><div class="center"><span class="blessing-label">ברכה ראשונה</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה.</div></div>'+
+ '<div class="card blessing"><div class="center"><span class="blessing-label">ברכה שנייה</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה.</div></div>'+
+ '<div class="card blessing"><div class="center"><span class="blessing-label">בלילה הראשון בלבד</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה.</div></div>'+
+ '<div class="welcome-strip">הערה: הנוסח מוצג לעיון ולקריאה. קיימים הבדלי נוסח בין קהילות; במקרה הצורך יש להשתמש בנוסח הנהוג בבית.</div>';
+}
+function songsPage(){
+ if(currentSongText){
+  const s=songs.find(function(x){return x.id===currentSongText;});
+  return '<div class="back-row"><button class="back-btn" onclick="currentSongText=\'\';render()">→ חזרה לשירים</button></div><h1 class="page-title">'+s.name+'</h1><p class="page-intro">'+s.sub+'</p><div class="card"><div class="lyrics">'+s.text+'</div></div>';
+ }
+ return header('שירים ופיוטים','פיוטי חג ומנגינות שתוכל להוסיף מהמכשיר')+
+ songs.map(function(s){return '<div class="card"><div class="song-row"><div class="song-icon">🎶</div><div class="song-copy"><strong>'+s.name+'</strong><small>'+s.sub+'</small></div><button class="secondary" onclick="openSong(\''+s.id+'\')">לקריאה</button></div></div>';}).join('')+
+ '<div class="card"><h3>🎧 קובצי שמע מהמכשיר</h3><p>אפשר לבחור קובצי שמע מהמכשיר ולהשמיע אותם כאן בזמן שהאפליקציה פתוחה.</p><label class="upload-label" for="audioFiles">＋ בחירת קובצי שמע</label><input id="audioFiles" type="file" accept="audio/*" multiple onchange="loadAudioFiles(this.files)"><div id="audio-list">'+audioListHtml()+'</div><div class="small-note" style="margin-top:10px">קובצי שמע שנבחרים כאן אינם מועתקים לתוך האפליקציה; יש לבחור אותם שוב לאחר פתיחה מחדש.</div></div>';
+}
+function openSong(id){currentSongText=id;render();}
+function loadAudioFiles(files){
+ for(let i=0;i<files.length;i++){
+  const f=files[i];if(!f.type||!f.type.startsWith('audio/'))continue;
+  uploadedAudio.push({name:f.name,url:URL.createObjectURL(f)});
+ }
+ render();
+}
+function audioListHtml(){
+ if(uploadedAudio.length===0)return '<p class="small-note">עדיין לא נבחרו קובצי שמע.</p>';
+ return uploadedAudio.map(function(a){return '<div class="audio-item"><strong>'+escapeText(a.name)+'</strong><audio controls preload="none" src="'+a.url+'"></audio></div>';}).join('');
+}
+function escapeText(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function slidesPage(){
+ return header('מצגות המסיבה','כאן נשמור את מצגות חנוכה של השנים')+
+ '<div class="empty-slides"><div class="empty-icon">📽️✨</div><h3>המצגות יופיעו כאן</h3><p>לעת עתה המדור מוכן וממתין לקבצים.<br>כשתשלח לי את המצגות, אשלב אותן כאן כדי שתוכל לבחור מצגת ולצפות בה מתוך האפליקציה.</p><div style="margin-top:17px"><span class="blessing-label">ממתינים למצגת הראשונה</span></div></div>';
+}
+function render(){
+ app.innerHTML=nav()+(page==='home'?homePage():page==='games'?gamesPage():page==='blessings'?blessingsPage():page==='songs'?songsPage():slidesPage());
+}
+render();
+</script>
+</body>
+</html>
