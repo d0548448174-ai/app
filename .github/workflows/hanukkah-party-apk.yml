@@ -38,6 +38,32 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Download and bundle offline MP3 tracks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          mkdir -p hanukkah-party/app/src/main/assets/audio
+          curl --fail --location --retry 3 --output hanukkah-party/app/src/main/assets/audio/svivon.mp3 'https://upload.wikimedia.org/wikipedia/commons/c/c7/S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3'
+          curl --fail --location --retry 3 --output hanukkah-party/app/src/main/assets/audio/dreidel-song.mp3 'https://upload.wikimedia.org/wikipedia/commons/1/16/The_Dreidel_Song_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3'
+          curl --fail --location --retry 3 --output /tmp/hanukkah-medley.ogg 'https://upload.wikimedia.org/wikipedia/commons/0/0a/USAFB_OHanukkahHanukkahPrayer.ogg'
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/hanukkah-medley.ogg -vn -codec:a libmp3lame -b:a 192k hanukkah-party/app/src/main/assets/audio/ohanu.mp3
+          test -s hanukkah-party/app/src/main/assets/audio/svivon.mp3
+          test -s hanukkah-party/app/src/main/assets/audio/dreidel-song.mp3
+          test -s hanukkah-party/app/src/main/assets/audio/ohanu.mp3
+
+      - name: Validate app JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("hanukkah-party/app/src/main/assets/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected one script block, found {len(scripts)}")
+          Path("/tmp/hanukkah-party.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/hanukkah-party.js
+
       - name: Build APK
         working-directory: hanukkah-party
         run: gradle --no-daemon :app:assembleDebug --stacktrace
