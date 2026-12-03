@@ -136,16 +136,45 @@ let candleRemaining = 12;
 let candleTimer = null;
 let uploadedAudio = [];
 let currentSongText = '';
-const questions = [
- {q:'כמה נרות מדליקים בסך הכול בכל שמונת ימי חנוכה, בלי השמשים?',a:['36','40','44','32'],c:2,why:'בכל יום מוסיפים נר: 1 ועוד 2 וכן הלאה, ובסך הכול 36 נרות.'},
- {q:'כמה ימים נמשך חג החנוכה?',a:['שישה','שבעה','שמונה','תשעה'],c:2,why:'חג החנוכה נמשך שמונה ימים.'},
- {q:'איך נקרא הנס הקשור לפך השמן?',a:['השמן הספיק לשמונה ימים','הנרות לא כבו לעולם','השמן הפך למים','נמצאו שמונה פכים'],c:0,why:'השמן שהיה בפך הספיק להדלקה במשך שמונה ימים.'},
- {q:'מה מוסיפים בתפילה ובברכת המזון בימי חנוכה?',a:['על הניסים','יעלה ויבוא','עננו','אב הרחמים'],c:0,why:'בחנוכה אומרים ומזכירים את על הניסים.'},
- {q:'איזה כלי משמש להדלקת נרות החג?',a:['מנורה של שבעה קנים','חנוכייה של שמונה נרות ושמש','פמוט של שני נרות','עששית'],c:1,why:'בחנוכייה יש מקום לשמונה נרות ולשמש.'},
- {q:'איזו אות מופיעה על סביבון בארץ ישראל במקום ש׳?',a:['פ׳','צ׳','כ׳','ת׳'],c:1,why:'בארץ ישראל מופיעות האותיות נ ג ה פ – נס גדול היה פה.'},
- {q:'מהו היום הראשון של חנוכה?',a:['כ״ה בכסלו','א׳ בטבת','י״ד בכסלו','כ״ה בטבת'],c:0,why:'חנוכה מתחיל בכ״ה בכסלו.'},
- {q:'כמה קנים יש בחנוכייה כולל השמש?',a:['שבעה','שמונה','תשעה','עשרה'],c:2,why:'שמונה לנרות החג וקנה נוסף לשמש.'}
+const questionPool = [
+ {q:"באיזה תאריך מתחילים ימי החנוכה?",a:["כ״ה בכסלו","א׳ בכסלו","ט״ו בכסלו","כ״ה בטבת"],c:0,why:"ימי החנוכה מתחילים בכ״ה בכסלו.",source:"שבת כא ע״ב; רמב״ם, הלכות מגילה וחנוכה ג׳, ג׳"},
+ {q:"כמה ימים נמשכים ימי החנוכה?",a:["שישה","שבעה","שמונה","תשעה"],c:2,why:"חנוכה נקבע לשמונה ימים.",source:"שבת כא ע״ב; רמב״ם, הלכות מגילה וחנוכה ג׳, ג׳"},
+ {q:"לכמה ימים הספיק השמן שהיה בפך בתחילה?",a:["יום אחד","יומיים","שלושה ימים","שמונה ימים"],c:0,why:"בפך היה שמן בכמות שהספיקה ליום אחד.",source:"שבת כא ע״ב"},
+ {q:"כמה ימים דלק השמן בנס?",a:["שלושה","חמישה","שבעה","שמונה"],c:3,why:"השמן הספיק להדלקת המנורה במשך שמונה ימים.",source:"שבת כא ע״ב; רמב״ם, הלכות חנוכה ג׳, ב׳"},
+ {q:"איזו משפחת כהנים הובילה את הניצחון?",a:["בית דוד","בני חשמונאי","בני עלי","בני צדוק"],c:1,why:"הרמב״ם מתאר את גבורת בני חשמונאי הכהנים הגדולים.",source:"רמב״ם, הלכות חנוכה ג׳, א׳"},
+ {q:"מה מצאו החשמונאים בבית המקדש לאחר הניצחון?",a:["פך שמן טהור אחד","שמונה פכי שמן","מנורה חדשה","שמן המספיק לחודש"],c:0,why:"נמצא פך אחד של שמן טהור, שהיה חתום בחותמו של כהן גדול.",source:"שבת כא ע״ב"},
+ {q:"מה עשו היוונים לשמנים שבהיכל?",a:["הסתירו אותם","טימאו אותם","העבירו אותם לעיר אחרת","שפכו אותם לים"],c:1,why:"הברייתא מתארת שהיוונים טימאו את כל השמנים שבהיכל.",source:"שבת כא ע״ב"},
+ {q:"על מה נקבעו שמונת ימי חנוכה?",a:["ימי צום","ימי אבל","ימי שמחה והלל והדלקת נרות","ימי עלייה לרגל"],c:2,why:"הרמב״ם מתאר אותם כימי שמחה והלל שבהם מדליקים נרות.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ג׳"},
+ {q:"כמה ברכות מברכים בהדלקה בלילה הראשון?",a:["אחת","שתיים","שלוש","ארבע"],c:2,why:"בלילה הראשון מברכים שלוש ברכות, ובהן שהחיינו.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ד׳"},
+ {q:"איזו ברכה נוספת אומרים בלילה הראשון?",a:["בורא פרי הגפן","שהחיינו","על נטילת ידיים","לישב בסוכה"],c:1,why:"בלילה הראשון מוסיפים את ברכת שהחיינו.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ד׳"},
+ {q:"כמה ברכות מברכים בהדלקה בשאר הלילות?",a:["אחת","שתיים","שלוש","ארבע"],c:1,why:"בשאר הלילות המדליק מברך שתי ברכות.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ד׳"},
+ {q:"כמה נרות מדליקים בלילה הראשון, מלבד השמש?",a:["אחד","שניים","שלושה","שמונה"],c:0,why:"לפי מנהג ההוספה והולך, מתחילים בנר אחד.",source:"שבת כא ע״ב, מנהג בית הלל"},
+ {q:"כמה נרות מדליקים בלילה השמיני, מלבד השמש?",a:["שישה","שבעה","שמונה","תשעה"],c:2,why:"בכל לילה מוסיפים נר אחד, עד שמונה נרות בלילה השמיני.",source:"שבת כא ע״ב"},
+ {q:"כמה נרות חנוכה מדליקים בסך הכול בכל שמונת הלילות, בלי השמשים?",a:["28","32","36","44"],c:2,why:"מחברים 1+2+3+4+5+6+7+8, ומקבלים 36.",source:"חישוב לפי מנהג בית הלל, שבת כא ע״ב"},
+ {q:"מהו תפקידו של השמש בחנוכייה?",a:["להוסיף עוד יום לחג","לשמש להדלקה ולהבדיל בין נרות המצווה לאור נוסף","להחליף את הנר הראשון","לסמן את סוף החג"],c:1,why:"השמש הוא נר נוסף, נפרד מנרות המצווה.",source:"שבת כא ע״ב"},
+ {q:"לפי בית הלל, כיצד מוסיפים את נרות החנוכה?",a:["מדליקים שמונה ופוחתים","מוסיפים נר בכל לילה","מדליקים תמיד נר אחד","מדליקים שניים בכל לילה"],c:1,why:"בית הלל אומרים מוסיף והולך — נר נוסף בכל לילה.",source:"שבת כא ע״ב"},
+ {q:"כמה נרות מדליקים בלילה החמישי, בלי השמש?",a:["שלושה","ארבעה","חמישה","שישה"],c:2,why:"במנהג מוסיף והולך מדליקים חמישה נרות בלילה החמישי.",source:"שבת כא ע״ב"},
+ {q:"איזה פרק אומרים בשלמותו בכל שמונת ימי החנוכה?",a:["הלל","אשרי","שיר של יום בלבד","מזמור לתודה בלבד"],c:0,why:"הרמב״ם כותב שגומרים את ההלל בכל אחד משמונת הימים.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ה׳"},
+ {q:"איזו תוספת מזכירים בתפילת העמידה בחנוכה?",a:["יעלה ויבוא","על הניסים","ותן טל ומטר","עננו"],c:1,why:"בחנוכה מוסיפים על הניסים בתפילה.",source:"נוסח התפילה לחנוכה"},
+ {q:"איזה קטע נאמר לאחר תחילת הדלקת הנרות?",a:["הנרות הללו","קבלת שבת","יגדל","אנעים זמירות"],c:0,why:"בסדר הדלקת נרות חנוכה מופיע קטע הנרות הללו.",source:"סידור נוסח אשכנז, חנוכה — הדלקת נר חנוכה"},
+ {q:"איזה פיוט נוהגים לשיר לאחר ההדלקה בנוסח אשכנז?",a:["לכה דודי","מעוז צור","אדון עולם","שלום עליכם"],c:1,why:"מעוז צור מופיע בסדר הדלקת נרות חנוכה בנוסח אשכנז.",source:"סידור נוסח אשכנז, חנוכה — הדלקת נר חנוכה"},
+ {q:"מהי הברכה הראשונה שמברכים על ההדלקה?",a:["שהחיינו","שעשה ניסים","להדליק נר של חנוכה","בורא מאורי האש"],c:2,why:"הברכה הראשונה היא אשר קדשנו במצוותיו וציוונו להדליק נר של חנוכה.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ד׳"},
+ {q:"מהי הברכה השנייה בהדלקה?",a:["שעשה ניסים לאבותינו","שהחיינו","על נטילת ידיים","בורא פרי העץ"],c:0,why:"הברכה השנייה היא שעשה ניסים לאבותינו בימים ההם בזמן הזה.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ד׳"},
+ {q:"באיזה חודש חל כ״ה בכסלו?",a:["תשרי","כסלו","טבת","שבט"],c:1,why:"חנוכה מתחיל בכ״ה בחודש כסלו.",source:"שבת כא ע״ב"},
+ {q:"איזה מאכל מזוהה עם חנוכה ומטוגן בשמן?",a:["מצה","סופגנייה","אוזן המן","תפוח בדבש"],c:1,why:"סופגניות הן ממאכלי החג המקובלים, ומטוגנות בשמן.",source:"מנהג מאכלי חנוכה"},
+ {q:"מה משותף ללביבות ולסופגניות של חנוכה?",a:["שתיהן נאפות בלי שמן","שתיהן מאכלים שמטגנים בשמן","שתיהן עשויות רק מתפוחי אדמה","שתיהן נאכלות רק בלילה הראשון"],c:1,why:"שתיהן ממאכלי חנוכה המטוגנים בשמן, זכר לנס השמן.",source:"מנהג מאכלי חנוכה"},
+ {q:"אילו אותיות מופיעות על סביבון בארץ ישראל?",a:["נ ג ה פ","נ ג ה ש","א ב ג ד","כ ת מ ל"],c:0,why:"בארץ ישראל הסביבון נושא את האותיות נ, ג, ה, פ.",source:"מנהג סביבון"},
+ {q:"מה פירוש ראשי התיבות נגה״פ שעל הסביבון?",a:["נס גדול היה פה","נר גדול היה פה","נס גבור היה פעם","נרות גדולים היו פה"],c:0,why:"נ ג ה פ הן ראשי תיבות של נס גדול היה פה.",source:"מנהג סביבון"},
+ {q:"מה מטרת הדלקת נרות החנוכה לפי לשון הרמב״ם?",a:["להאיר את כל הבית","להראות ולגלות את הנס","לסמן את תחילת החורף","להחליף את נרות המקדש"],c:1,why:"הרמב״ם כותב שמדליקים כדי להראות ולגלות את הנס.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ג׳"},
+ {q:"כמה ימים אומרים הלל שלם בחנוכה?",a:["יום אחד","ארבעה ימים","שבעה ימים","כל שמונת הימים"],c:3,why:"גומרים את ההלל בכל שמונת ימי החנוכה.",source:"רמב״ם, הלכות מגילה וחנוכה ג׳, ה׳"},
+ {q:"מהו תיאור הפך בגמרא?",a:["פך חתום בחותמו של כהן גדול","פך של יין","פך שמן פתוח","פך של שמן זית טמא"],c:0,why:"הגמרא מתארת פך שמן שהיה מונח בחותמו של כהן גדול.",source:"שבת כא ע״ב"},
+ {q:"מה עשו החשמונאים לאחר שניצחו?",a:["עזבו את בית המקדש","נכנסו להיכל, מצאו שמן טהור והדליקו את המנורה","הפסיקו את ההדלקה","העבירו את המנורה לעיר אחרת"],c:1,why:"הרמב״ם מתאר את כניסתם להיכל, מציאת השמן הטהור והדלקת נרות המערכה.",source:"רמב״ם, הלכות חנוכה ג׳, ב׳"}
 ];
+const songs = [
+ {id:'svivon',name:'סביבון',sub:'שיר חנוכה בעברית · 1:55',icon:'🌀',file:'audio/svivon.mp3',credit:'הקלטת Singing Sergeants, להקת חיל האוויר האמריקאית · Public Domain לפי עמוד המקור'},
+ {id:'dreidel',name:'שיר הסביבון',sub:'The Dreidel Song · 1:10',icon:'🎁',file:'audio/dreidel-song.mp3',credit:'הקלטת Singing Sergeants, להקת חיל האוויר האמריקאית · Public Domain לפי עמוד המקור'},
+ {id:'eightdays',name:'שמונת ימי חנוכה',sub:'נעימה תזמורתית · 4:01',icon:'🎼',file:'audio/eight-days.mp3',credit:'עיבוד וביצוע Concert Band, להקת חיל האוויר האמריקאית · Public Domain לפי עמוד המקור'}
+]
 const songs = [
  {id:'sivivon',name:'סביבון',sub:'הקלטת שיר חנוכה · 1:55',icon:'🌀',url:"https://upload.wikimedia.org/wikipedia/commons/c/c7/S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",credit:'<a href="https://commons.wikimedia.org/wiki/File:S%27vivon_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" style="color:#f0d18f">Singing Sergeants, United States Air Force Band · מקור ורישיון</a> · Public domain'},
  {id:'dreidel',name:'שיר הסביבון',sub:'הקלטת שיר חנוכה · 1:10',icon:'🎁',url:'https://upload.wikimedia.org/wikipedia/commons/1/16/The_Dreidel_Song_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',credit:'<a href="https://commons.wikimedia.org/wiki/File:The_Dreidel_Song_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3" style="color:#f0d18f">Singing Sergeants, United States Air Force Band · מקור ורישיון</a> · Public domain'},
@@ -156,7 +185,7 @@ function nav(){
  const items=[['home','בית','⌂'],['games','משחקים','🎮'],['blessings','ברכות','🕯️'],['songs','שירים','♫'],['slides','מצגות','▣']];
  return '<div class="nav-grid">'+items.map(function(x){return '<button class="nav-btn '+(page===x[0]?'active':'')+'" onclick="go(\''+x[0]+'\')"><span class="ico">'+x[2]+'</span><span>'+x[1]+'</span></button>';}).join('')+'</div>';
 }
-function go(next){page=next;render();window.scrollTo(0,0);}
+function go(next){stopRunner();activeGame='';page=next;render();window.scrollTo(0,0);}
 function header(title,desc){return '<div class="section-head"><div><div class="eyebrow">חנוכה תשפ״ז</div><h2>'+title+'</h2><p>'+desc+'</p></div></div>';}
 function homePage(){
  return '<section class="hero"><div class="hero-kicker">✨ שמונה ימים של אור ושמחה</div><h1>מסיבת חנוכה<br>תשפ״ז</h1><p>משחקים, ברכות, שירים ומצגות —<br>כל החגיגה במקום אחד.</p><div class="hero-art"><span>✨</span><span>🕎</span><span>✨</span></div><div class="hero-foot">בואו להאיר את המסיבה ביחד</div></section>'+
@@ -170,68 +199,60 @@ function homePage(){
 }
 function feature(icon,title,desc,target){return '<button class="feature" onclick="go(\''+target+'\')"><span class="feature-icon">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></button>';}
 function gamesPage(){
- return header('משחקי חנוכה','בחרו משחק והתחילו לצבור נקודות')+
+ return header('משחקי חנוכה','בחרו משחק והתחילו ליהנות')+
  '<div class="game-grid">'+
- gameCard('🌀','סביבון מנצח','מסובבים סביבון ומגלים מה יצא','dreidel')+
- gameCard('🧠','חידון חנוכה','שאלות קצרות — כמה תשובות תדעו?','quiz')+
- gameCard('🧩','זיכרון החג','מצאו את כל זוגות הסמלים','memory')+
- gameCard('🕯️','מדליקים במהירות','אתגר זריז: הדליקו את כל הנרות בזמן','candles')+
+ gameCard('🧠','חידון חנוכה','מאגר שאלות גדול — 12 בכל משחק','quiz')+
+ gameCard('🧩','זיכרון החג','24 קלפים ו־12 זוגות לאיתור','memory')+
+ gameCard('🏃','מרוץ הסופגניות','רוצו, אספו סופגניות והתחמקו ממכשולים','runner')+
+ gameCard('🍩','מעצבים סופגנייה','ממלאים, מצפים ומקשטים לפי הטעם','donut')+
  '</div>';
 }
-function gameCard(icon,title,desc,id){return '<button class="game-card" onclick="startGame(\''+id+'\')"><span class="big">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></button>';}
+function gameCard(icon,title,desc,id){return '<button class="game-card" onclick="startGame(\\''+id+'\\')"><span class="big">'+icon+'</span><strong>'+title+'</strong><small>'+desc+'</small></button>'; }
 let activeGame='';
+function shuffleList(list){
+ const copy=list.slice();
+ for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=copy[i];copy[i]=copy[j];copy[j]=t;}
+ return copy;
+}
 function startGame(id){
+ stopRunner();
  activeGame=id;
- if(id==='quiz'){quizIndex=0;quizScore=0;quizAnswered=false;}
+ if(id==='quiz'){quizIndex=0;quizScore=0;quizAnswered=false;quizSelected=-1;quizRound=shuffleList(questionPool).slice(0,12);}
  if(id==='memory'){resetMemory();}
- if(id==='candles'){stopCandleTimer();candleLit=Array(8).fill(false);candleActive=false;candleRemaining=12;}
+ if(id==='runner'){runnerState=null;}
+ if(id==='donut'){donutConfig={filling:'ריבת תות',topping:'אבקת סוכר',decoration:'סוכריות צבעוניות'};}
  renderGame();
 }
-function gameShell(title,body){return '<div class="back-row"><button class="back-btn" onclick="go(\'games\')">→ חזרה למשחקים</button></div><h1 class="page-title">'+title+'</h1>'+body;}
+function gameShell(title,body){return '<div class="back-row"><button class="back-btn" onclick="go(\\'games\\')">→ חזרה למשחקים</button></div><h1 class="page-title">'+title+'</h1>'+body;}
 function renderGame(){
- if(activeGame==='dreidel') app.innerHTML=gameShell('🌀 סביבון מנצח',dreidelHtml());
  if(activeGame==='quiz') app.innerHTML=gameShell('🧠 חידון חנוכה',quizHtml());
  if(activeGame==='memory') app.innerHTML=gameShell('🧩 זיכרון החג',memoryHtml());
- if(activeGame==='candles') app.innerHTML=gameShell('🕯️ מדליקים במהירות',candlesHtml());
-}
-function dreidelHtml(){
- return '<div class="card center"><div class="score-pill">🪙 האסימונים שלך: <strong id="token-count">'+tokens+'</strong></div><div class="dreidel-stage"><div id="dreidel" class="dreidel">🌀</div></div><div id="spin-result" class="result-letter">מוכנים?</div><p id="spin-description">לחצו על הכפתור כדי לסובב את הסביבון.</p><button class="primary" onclick="spinDreidel()">סובבו את הסביבון</button><div class="small-note" style="margin-top:15px">נ — לא קורה דבר · ג — מקבלים 3 אסימונים · ה — מקבלים אסימון אחד · ש/פ — נותנים אסימון אחד.</div><button class="ghost" style="margin-top:14px" onclick="tokens=10;renderGame()">התחלה מחדש</button></div>';
-}
-function spinDreidel(){
- if(spinning)return;
- spinning=true;
- const d=document.getElementById('dreidel');const result=document.getElementById('spin-result');const desc=document.getElementById('spin-description');
- d.classList.remove('spin');void d.offsetWidth;d.classList.add('spin');result.textContent='...';desc.textContent='הסביבון מסתובב';
- const options=[['נ','נישט — הפעם לא משתנה מספר האסימונים.'],['ג','גאנץ — קיבלתם 3 אסימונים!'],['ה','האלב — קיבלתם אסימון אחד!'],['ש','שטעל — נותנים אסימון אחד.']];
- const chosen=options[Math.floor(Math.random()*options.length)];
- setTimeout(function(){
-   if(chosen[0]==='ג')tokens+=3;
-   if(chosen[0]==='ה')tokens+=1;
-   if(chosen[0]==='ש')tokens=Math.max(0,tokens-1);
-   result.textContent=chosen[0];desc.textContent=chosen[1];
-   document.getElementById('token-count').textContent=tokens;
-   spinning=false;
- },740);
+ if(activeGame==='runner'){app.innerHTML=gameShell('🏃 מרוץ הסופגניות',runnerHtml());setupRunner();}
+ if(activeGame==='donut') app.innerHTML=gameShell('🍩 מעצבים סופגנייה',donutDesignerHtml());
 }
 function quizHtml(){
- if(quizIndex>=questions.length){return '<div class="card center"><div style="font-size:48px">🏆</div><h3>סיימתם את החידון!</h3><div class="result-letter">'+quizScore+' / '+questions.length+'</div><p>תשובות נכונות</p><button class="primary" onclick="startGame(\'quiz\')">משחק חדש</button></div>';}
- const q=questions[quizIndex];
- return '<div class="card"><div class="score-pill">שאלה '+(quizIndex+1)+' מתוך '+questions.length+'</div><div class="score-pill">ניקוד: '+quizScore+'</div><div class="progress"><span style="width:'+((quizIndex/questions.length)*100)+'%"></span></div><div class="question">'+q.q+'</div><div class="answer-list">'+q.a.map(function(a,i){let cls='answer';if(quizAnswered&&i===q.c)cls+=' correct';return '<button class="'+cls+'" '+(quizAnswered?'disabled':'')+' onclick="answerQuiz('+i+')">'+a+'</button>';}).join('')+'</div><div id="quiz-explain" class="small-note" style="margin-top:13px">'+(quizAnswered?q.why:'בחרו את התשובה הנכונה.')+'</div>'+(quizAnswered?'<button class="primary" style="margin-top:15px" onclick="nextQuiz()">'+(quizIndex===questions.length-1?'לסיום':'לשאלה הבאה')+'</button>':'')+'</div>';
+ if(quizIndex>=quizRound.length){
+  return '<div class="card center"><div style="font-size:48px">🏆</div><h3>סיימתם את סבב החידון!</h3><div class="result-letter">'+quizScore+' / '+quizRound.length+'</div><p>תשובות נכונות</p><p class="small-note">מאגר החידון כולל '+questionPool.length+' שאלות מאומתות. בכל משחק נבחרות 12 שאלות בסדר משתנה.</p><button class="primary" onclick="startGame(\\'quiz\\')">סבב חדש</button></div>';
+ }
+ const q=quizRound[quizIndex];
+ return '<div class="card"><div class="score-pill">שאלה '+(quizIndex+1)+' מתוך '+quizRound.length+'</div><div class="score-pill">ניקוד: '+quizScore+'</div><div class="score-pill">מאגר: '+questionPool.length+' שאלות</div><div class="progress"><span style="width:'+((quizIndex/quizRound.length)*100)+'%"></span></div><div class="question">'+q.q+'</div><div class="answer-list">'+q.a.map(function(a,i){let cls='answer';if(quizAnswered&&i===q.c)cls+=' correct';if(quizAnswered&&i===quizSelected&&i!==q.c)cls+=' wrong';return '<button class="'+cls+'" '+(quizAnswered?'disabled':'')+' onclick="answerQuiz('+i+')">'+a+'</button>';}).join('')+'</div><div id="quiz-explain" class="small-note" style="margin-top:13px">'+(quizAnswered?(q.why+'<br><strong>מקור לבדיקה:</strong> '+q.source):'בחרו את התשובה הנכונה.')+'</div>'+(quizAnswered?'<button class="primary" style="margin-top:15px" onclick="nextQuiz()">'+(quizIndex===quizRound.length-1?'לתוצאות':'לשאלה הבאה')+'</button>':'')+'</div>';
 }
-function answerQuiz(i){if(quizAnswered)return;quizAnswered=true;if(i===questions[quizIndex].c)quizScore++;renderGame();}
-function nextQuiz(){quizIndex++;quizAnswered=false;renderGame();}
+function answerQuiz(i){if(quizAnswered)return;quizSelected=i;quizAnswered=true;if(i===quizRound[quizIndex].c)quizScore++;renderGame();}
+function nextQuiz(){quizIndex++;quizAnswered=false;quizSelected=-1;renderGame();}
+
 function resetMemory(){
- const icons=['🕎','🌀','🕯️','🍩','⭐','🪙'];
- memoryDeck=icons.slice(0,4).concat(icons.slice(0,4)).sort(function(){return Math.random()-.5;});
- memoryFlips=[];memoryMatched=[];memoryLocked=false;
+ const icons=['🕎','🌀','🕯️','🍩','⭐','🪙','🎁','🥨','✨','🎉','🍬','🍫'];
+ memoryDeck=shuffleList(icons.concat(icons));
+ memoryFlips=[];memoryMatched=[];memoryMoves=0;memoryLocked=false;
 }
 function memoryHtml(){
- return '<div class="card center"><div class="score-pill">זוגות שמצאתם: '+memoryMatched.length+'/4</div><p>פתחו בכל פעם שני קלפים ונסו למצוא זוגות זהים.</p><div class="memory-grid">'+memoryDeck.map(function(icon,i){let open=memoryFlips.includes(i)||memoryMatched.includes(i);return '<button class="memory-tile '+(open?(memoryMatched.includes(i)?'done':'open'):'')+'" onclick="flipCard('+i+')">'+(open?icon:'?')+'</button>';}).join('')+'</div>'+(memoryMatched.length===8?'<div class="result-letter">כל הכבוד! 🎉</div><button class="primary" onclick="startGame(\'memory\')">משחק חדש</button>':'<button class="secondary" onclick="startGame(\'memory\')">ערבוב מחדש</button>')+'</div>';
+ return '<div class="card center"><div class="score-pill">זוגות שמצאתם: '+(memoryMatched.length/2)+'/12</div><div class="score-pill">מספר ניסיונות: '+memoryMoves+'</div><p>יש 24 קלפים ו־12 זוגות. פתחו בכל פעם שני קלפים ומצאו את כל סמלי החג.</p><div class="memory-grid memory-large">'+memoryDeck.map(function(icon,i){let open=memoryFlips.includes(i)||memoryMatched.includes(i);return '<button class="memory-tile '+(open?(memoryMatched.includes(i)?'done':'open'):'')+'" onclick="flipCard('+i+')">'+(open?icon:'?')+'</button>';}).join('')+'</div>'+(memoryMatched.length===24?'<div class="result-letter">כל הכבוד! מצאתם את כל הזוגות! 🎉</div><button class="primary" onclick="startGame(\\'memory\\')">משחק חדש</button>':'<button class="secondary" onclick="startGame(\\'memory\\')">ערבוב מחדש</button>')+'</div>';
 }
 function flipCard(i){
  if(memoryLocked||memoryFlips.includes(i)||memoryMatched.includes(i))return;
  memoryFlips.push(i);
  if(memoryFlips.length===2){
+  memoryMoves++;
   memoryLocked=true;
   if(memoryDeck[memoryFlips[0]]===memoryDeck[memoryFlips[1]]){
    memoryMatched=memoryMatched.concat(memoryFlips);memoryFlips=[];memoryLocked=false;renderGame();
@@ -241,35 +262,125 @@ function flipCard(i){
   }
  }else renderGame();
 }
-function candlesHtml(){
- return '<div class="card center"><div class="score-pill">⏱️ זמן שנותר: <strong id="candle-time">'+candleRemaining+'</strong> שניות</div><div class="score-pill">🕯️ נרות שהודלקו: '+candleLit.filter(Boolean).length+'/8</div><p>לחצו על כל נר כדי להדליק אותו לפני שהזמן מסתיים.</p><div class="candle-grid">'+candleLit.map(function(lit,i){return '<button class="candle-tile '+(lit?'lit':'')+'" onclick="lightCandle('+i+')" '+(!candleActive||lit?'disabled':'')+'><span class="candle-flame">🔥</span><span>נר '+(i+1)+'</span></button>';}).join('')+'</div>'+(candleActive?'':(candleLit.every(Boolean)?'<div class="result-letter">הצלחתם! 🎉</div>':'<p class="small-note">לחצו על התחלה כדי להתחיל את האתגר.</p>'))+'<button class="primary" onclick="startCandleChallenge()">'+(candleActive?'האתגר מתנהל...':'התחלת האתגר')+'</button></div>';
+
+function runnerHtml(){
+ return '<div class="card center"><div class="score-pill">🍩 סופגניות: <strong id="runner-score">0</strong></div><div class="score-pill">מסלול: שלושה נתיבים</div><p>הדמות רצה קדימה. עברו בין הנתיבים, אספו סופגניות והתחמקו מארגזים.</p><canvas id="runnerCanvas" class="runner-canvas" width="900" height="1100" aria-label="מרוץ סופגניות"></canvas><div id="runner-status" class="small-note" style="margin:10px 0">לחצו על התחלה כדי לצאת לריצה.</div><div class="runner-controls"><button class="runner-control" onclick="moveRunner(-1)">◀ שמאלה</button><button class="runner-control" onclick="moveRunner(1)">ימינה ▶</button></div><button class="primary" style="margin-top:13px" onclick="startRunner()">התחלת ריצה / משחק מחדש</button><div class="small-note" style="margin-top:10px">אפשר להזיז את הדמות עם החצים, הכפתורים או החלקה על המסך.</div></div>';
 }
-function stopCandleTimer(){if(candleTimer){clearInterval(candleTimer);candleTimer=null;}}
-function startCandleChallenge(){
- stopCandleTimer();candleLit=Array(8).fill(false);candleActive=true;candleRemaining=12;renderGame();
- candleTimer=setInterval(function(){
-  candleRemaining--;const t=document.getElementById('candle-time');if(t)t.textContent=candleRemaining;
-  if(candleRemaining<=0){stopCandleTimer();candleActive=false;renderGame();}
- },1000);
+function setupRunner(){
+ const canvas=document.getElementById('runnerCanvas');
+ if(!canvas)return;
+ runnerState={lane:1,items:[],score:0,speed:330,spawn:0,offset:0,last:0,running:false,over:false};
+ drawRunner();
+ canvas.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length)runnerTouchStart=e.touches[0].clientX;},{passive:true});
+ canvas.addEventListener('touchend',function(e){if(runnerTouchStart===null||!e.changedTouches||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-runnerTouchStart;if(Math.abs(dx)>22)moveRunner(dx>0?1:-1);runnerTouchStart=null;},{passive:true});
+ runnerKeyHandler=function(e){if(!runnerState||!runnerState.running)return;if(e.key==='ArrowLeft'){e.preventDefault();moveRunner(-1);}if(e.key==='ArrowRight'){e.preventDefault();moveRunner(1);}};
+ document.addEventListener('keydown',runnerKeyHandler);
 }
-function lightCandle(i){
- if(!candleActive||candleLit[i])return;
- candleLit[i]=true;
- if(candleLit.every(Boolean)){stopCandleTimer();candleActive=false;}
- renderGame();
+function stopRunner(){
+ if(runnerFrame!==null){cancelAnimationFrame(runnerFrame);runnerFrame=null;}
+ if(runnerKeyHandler){document.removeEventListener('keydown',runnerKeyHandler);runnerKeyHandler=null;}
+ if(runnerState)runnerState.running=false;
 }
+function moveRunner(dir){if(!runnerState||!runnerState.running)return;runnerState.lane=Math.max(0,Math.min(2,runnerState.lane+dir));}
+function startRunner(){
+ if(!runnerState)setupRunner();
+ if(!runnerState)return;
+ runnerState={lane:1,items:[],score:0,speed:330,spawn:0,offset:0,last:0,running:true,over:false};
+ const score=document.getElementById('runner-score');if(score)score.textContent='0';
+ const status=document.getElementById('runner-status');if(status)status.textContent='יוצאים לדרך! אספו סופגניות והיזהרו מהמכשולים.';
+ if(runnerFrame!==null)cancelAnimationFrame(runnerFrame);
+ runnerFrame=requestAnimationFrame(runnerTick);
+}
+function runnerTick(time){
+ if(!runnerState||!runnerState.running)return;
+ const dt=runnerState.last?Math.min(.04,(time-runnerState.last)/1000):.016;
+ runnerState.last=time;runnerState.offset=(runnerState.offset+dt*runnerState.speed)%100;
+ runnerState.spawn+=dt;
+ if(runnerState.spawn>.85){
+  runnerState.spawn=0;
+  runnerState.items.push({lane:Math.floor(Math.random()*3),y:-50,type:Math.random()<.28?'obstacle':'donut'});
+ }
+ const playerY=900;
+ for(let i=runnerState.items.length-1;i>=0;i--){
+  const item=runnerState.items[i];item.y+=runnerState.speed*dt;
+  if(item.lane===runnerState.lane&&Math.abs(item.y-playerY)<58){
+   if(item.type==='donut'){
+    runnerState.score++;runnerState.speed=Math.min(540,330+runnerState.score*4);
+    const score=document.getElementById('runner-score');if(score)score.textContent=String(runnerState.score);
+    runnerState.items.splice(i,1);
+   }else{
+    runnerState.running=false;runnerState.over=true;
+    const status=document.getElementById('runner-status');if(status)status.innerHTML='נתקלתם במכשול! אספתם <strong>'+runnerState.score+'</strong> סופגניות. לחצו על משחק מחדש.';
+    drawRunner();runnerFrame=null;return;
+   }
+  }else if(item.y>1180){runnerState.items.splice(i,1);}
+ }
+ drawRunner();
+ runnerFrame=requestAnimationFrame(runnerTick);
+}
+function drawRunner(){
+ const canvas=document.getElementById('runnerCanvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d');const w=canvas.width,h=canvas.height;
+ ctx.fillStyle='#10213a';ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#182c49';ctx.fillRect(90,0,720,h);
+ ctx.strokeStyle='rgba(240,211,151,.48)';ctx.lineWidth=5;ctx.setLineDash([35,28]);
+ ctx.lineDashOffset=runnerState?-(runnerState.offset||0):0;
+ ctx.beginPath();ctx.moveTo(330,0);ctx.lineTo(330,h);ctx.moveTo(570,0);ctx.lineTo(570,h);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='rgba(239,200,115,.12)';ctx.fillRect(100,0,14,h);ctx.fillRect(786,0,14,h);
+ const laneX=[210,450,690];
+ if(runnerState){
+  runnerState.items.forEach(function(item){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=item.type==='donut'?'76px sans-serif':'72px sans-serif';ctx.fillText(item.type==='donut'?'🍩':'📦',laneX[item.lane],item.y);});
+  const x=laneX[runnerState.lane],y=900;
+  ctx.fillStyle='#D8A56D';ctx.beginPath();ctx.arc(x,y-67,27,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#34221D';ctx.beginPath();ctx.arc(x,y-58,24,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#263A5B';ctx.beginPath();ctx.ellipse(x,y-91,20,8,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4C6C8C';ctx.fillRect(x-28,y-38,56,66);
+  ctx.strokeStyle='#D8A56D';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-20,y-20);ctx.lineTo(x-43,y+18);ctx.moveTo(x+20,y-20);ctx.lineTo(x+43,y+18);ctx.stroke();
+  ctx.strokeStyle='#E8C77C';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(x-12,y+24);ctx.lineTo(x-28,y+67);ctx.moveTo(x+12,y+24);ctx.lineTo(x+28,y+67);ctx.stroke();
+  ctx.strokeStyle='#1A2030';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(x-28,y+68);ctx.lineTo(x-44,y+70);ctx.moveTo(x+28,y+68);ctx.lineTo(x+44,y+70);ctx.stroke();
+  if(runnerState.over){ctx.fillStyle='rgba(6,13,24,.78)';ctx.fillRect(90,360,720,250);ctx.fillStyle='#FFE7AF';ctx.font='bold 62px sans-serif';ctx.textAlign='center';ctx.fillText('המרוץ הסתיים',450,460);ctx.font='36px sans-serif';ctx.fillText('אספתם '+runnerState.score+' סופגניות',450,535);}
+ }
+}
+const donutColors={filling:{'ריבת תות':'#c93645','שוקולד':'#4a241b','קרם וניל':'#f5dca7','ריבת חלב':'#c58b4d','ללא מילוי':'#d49b5b'},topping:{'אבקת סוכר':'powder','ציפוי שוקולד':'chocolate','זיגוג לבן':'white','ציפוי תות':'strawberry','ללא ציפוי':'none'},decoration:{'סוכריות צבעוניות':'sprinkles','שבבי שוקולד':'chips','קוקוס':'coconut','אגוזים קצוצים':'nuts','ללא קישוט':'plain'}};
+function donutDesignerHtml(){
+ const icing=donutColors.topping[donutConfig.topping];
+ const fill=donutColors.filling[donutConfig.filling];
+ const deco=donutColors.decoration[donutConfig.decoration];
+ return '<div class="card center"><div class="score-pill">🍩 עיצובים ששמרתם: '+savedDonutCount+'</div><div class="sufganiyah-preview icing-'+icing+' deco-'+deco+'"><div class="sufganiyah-top"></div><div class="sufganiyah-jam" style="background:'+fill+'"></div><div class="sufganiyah-sugar"></div></div><h3 style="color:#FFE7B6;margin:8px 0">הסופגנייה שלך</h3><p>קודם בוחרים מילוי, אחר כך ציפוי וקישוט.</p></div>'+
+ '<div class="card"><h3>1. בחרו מילוי</h3><div class="option-list">'+Object.keys(donutColors.filling).map(function(v){return '<button class="option-chip '+(donutConfig.filling===v?'selected':'')+'" onclick="setDonutPart(\\'filling\\',\\''+v+'\\')">'+v+'</button>';}).join('')+'</div></div>'+
+ '<div class="card"><h3>2. בחרו ציפוי</h3><div class="option-list">'+Object.keys(donutColors.topping).map(function(v){return '<button class="option-chip '+(donutConfig.topping===v?'selected':'')+'" onclick="setDonutPart(\\'topping\\',\\''+v+'\\')">'+v+'</button>';}).join('')+'</div></div>'+
+ '<div class="card"><h3>3. בחרו קישוט</h3><div class="option-list">'+Object.keys(donutColors.decoration).map(function(v){return '<button class="option-chip '+(donutConfig.decoration===v?'selected':'')+'" onclick="setDonutPart(\\'decoration\\',\\''+v+'\\')">'+v+'</button>';}).join('')+'</div></div>'+
+ '<div class="card center"><button class="primary" onclick="saveDonut()">שומרים את הסופגנייה שלי 🍩</button><p id="donut-save-message" class="small-note" style="margin-top:10px">אפשר לשנות כל בחירה וליצור שילוב חדש.</p></div>';
+}
+function setDonutPart(part,value){donutConfig[part]=value;renderGame();}
+function saveDonut(){savedDonutCount++;renderGame();const message=document.getElementById('donut-save-message');if(message)message.textContent='נשמר! אפשר להכין סופגנייה נוספת.';}
 function blessingsPage(){
- return header('ברכות ההדלקה','נוסח מסודר לקריאה בנחת')+
- '<div class="card blessing"><div class="center"><span class="blessing-label">ברכה ראשונה</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה.</div></div>'+
- '<div class="card blessing"><div class="center"><span class="blessing-label">ברכה שנייה</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה.</div></div>'+
- '<div class="card blessing"><div class="center"><span class="blessing-label">בלילה הראשון בלבד</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה.</div></div>'+
- '<div class="welcome-strip">הערה: הנוסח מוצג לעיון ולקריאה. קיימים הבדלי נוסח בין קהילות; במקרה הצורך יש להשתמש בנוסח הנהוג בבית.</div>';
+ return header('ברכות ופיוטי חנוכה','נוסח אשכנז — ברכות, הנרות הללו ומעוז צור')+
+ '<div class="card blessing"><div class="center"><span class="blessing-label">ברכה ראשונה · בכל לילה</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ לְהַדְלִיק נֵר שֶׁל חֲנֻכָּה.</div></div>'+
+ '<div class="card blessing"><div class="center"><span class="blessing-label">ברכה שנייה · בכל לילה</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה.</div></div>'+
+ '<div class="card blessing"><div class="center"><span class="blessing-label">ברכה שלישית · בלילה הראשון בלבד</span></div><div class="blessing-text">בָּרוּךְ אַתָּה ה׳ אֱלֹקֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה.</div></div>'+
+ '<div class="section-head"><div><div class="eyebrow">לאחר תחילת ההדלקה</div><h2>הנרות הללו</h2></div></div>'+
+ '<div class="card blessing"><div class="piyyut-text">הַנֵּרוֹת הַלָּלוּ אָנוּ מַדְלִיקִין עַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת וְעַל הַתְּשׁוּעוֹת וְעַל הַמִּלְחָמוֹת, שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים. וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם, וְאֵין לָנוּ רְשׁוּת לְהִשְׁתַּמֵּשׁ בָּהֶם אֶלָּא לִרְאוֹתָם בִּלְבָד, כְּדֵי לְהוֹדוֹת וּלְהַלֵּל לְשִׁמְךָ הַגָּדוֹל עַל נִסֶּיךָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעָתֶךָ.</div></div>'+
+ '<div class="section-head"><div><div class="eyebrow">פיוט בנוסח אשכנז</div><h2>מעוז צור</h2></div></div>'+
+ '<div class="card blessing"><div class="piyyut-text">'+
+ 'מָעוֹז צוּר יְשׁוּעָתִי לְךָ נָאֶה לְשַׁבֵּחַ.<br>תִּכּוֹן בֵּית תְּפִלָּתִי וְשָׁם תּוֹדָה נְזַבֵּחַ.<br>לְעֵת תָּכִין מַטְבֵּחַ מִצָּר הַמְנַבֵּחַ.<br>אָז אֶגְמֹר בְּשִׁיר מִזְמוֹר חֲנֻכַּת הַמִּזְבֵּחַ.'+
+ '<div class="piyyut-separator"></div>'+
+ 'רָעוֹת שָׂבְעָה נַפְשִׁי בְּיָגוֹן כֹּחִי כִּלָּה.<br>חַיַּי מֵרְרוּ בְּקֹשִׁי בְּשִׁעְבּוּד מַלְכוּת עֶגְלָה.<br>וּבְיָדוֹ הַגְּדוֹלָה הוֹצִיא אֶת הַסְּגֻלָּה.<br>חֵיל פַּרְעֹה וְכָל זַרְעוֹ יָרְדוּ כְאֶבֶן בִּמְצוּלָה.'+
+ '<div class="piyyut-separator"></div>'+
+ 'דְּבִיר קָדְשׁוֹ הֱבִיאַנִי וְגַם שָׁם לֹא שָׁקַטְתִּי.<br>וּבָא נוֹגֵשׂ וְהִגְלַנִי כִּי זָרִים עָבַדְתִּי.<br>וְיֵין רַעַל מָסַכְתִּי כִּמְעַט שֶׁעָבַרְתִּי.<br>קֵץ בָּבֶל זְרֻבָּבֶל לְקֵץ שִׁבְעִים נוֹשָׁעְתִּי.'+
+ '<div class="piyyut-separator"></div>'+
+ 'כְּרֹת קוֹמַת בְּרוֹשׁ בִּקֵּשׁ אֲגָגִי בֶּן הַמְּדָתָא.<br>וְנִהְיָתָה לוֹ לְפַח וּלְמוֹקֵשׁ וְגַאֲוָתוֹ נִשְׁבָּתָה.<br>רֹאשׁ יְמִינִי נִשֵּׂאתָ וְאוֹיֵב שְׁמוֹ מָחִיתָ.<br>רֹב בָּנָיו וְקִנְיָנָיו עַל הָעֵץ תָּלִיתָ.'+
+ '<div class="piyyut-separator"></div>'+
+ 'יְוָנִים נִקְבְּצוּ עָלַי אֲזַי בִּימֵי חַשְׁמַנִּים.<br>וּפָרְצוּ חוֹמוֹת מִגְדָּלַי וְטִמְּאוּ כָּל הַשְּׁמָנִים.<br>וּמִנּוֹתַר קַנְקַנִּים נַעֲשָׂה נֵס לַשּׁוֹשַׁנִּים.<br>בְּנֵי בִינָה יְמֵי שְׁמֹנָה קָבְעוּ שִׁיר וּרְנָנִים.'+
+ '<div class="piyyut-separator"></div>'+
+ 'חֲשֹׂף זְרוֹעַ קָדְשֶׁךָ וְקָרֵב קֵץ הַיְשׁוּעָה.<br>נְקֹם נִקְמַת דַּם עֲבָדֶיךָ מֵאֻמָּה הָרְשָׁעָה.<br>כִּי אָרְכָה לָנוּ הַשָּׁעָה וְאֵין קֵץ לִימֵי הָרָעָה.<br>דְּחֵה אַדְמוֹן בְּצֵל צַלְמוֹן וְהָקֵם לָנוּ רוֹעִים שִׁבְעָה.</div></div>'+
+ '<div class="welcome-strip">הנוסח כאן מסודר לפי סידור נוסח אשכנז. ייתכנו הבדלי כתיב ונוסח קלים בין סידורים וקהילות.</div>';
 }
 function songsPage(){
- return header('שירי חנוכה להשמעה','בוחרים שיר ולוחצים על הפעלה')+
- '<div class="welcome-strip">🎵 השירים מתנגנים כקובצי MP3 ישירות מתוך האפליקציה. נדרש חיבור לאינטרנט בזמן ההשמעה.</div>'+
- songs.map(function(song){return '<div class="card"><div class="song-row"><div class="song-icon">'+song.icon+'</div><div class="song-copy"><strong>'+song.name+'</strong><small>'+song.sub+'</small></div></div><audio controls preload="none" style="width:100%;margin-top:13px" src="'+song.url+'">הדפדפן אינו תומך בהשמעת שמע.</audio><div class="small-note" style="margin-top:7px">'+song.credit+'</div></div>';}).join('')+
- '<div class="small-note" style="margin-top:12px">הקלטות: Wikimedia Commons. פרטי המקור והרישיון מצוינים מתחת לכל שיר.</div>';
+ return header('שירי חנוכה להשמעה','שלושה קובצי MP3 שמובנים באפליקציה')+
+ '<div class="welcome-strip">🎵 השירים נמצאים בתוך האפליקציה ומתנגנים גם ללא חיבור לאינטרנט.</div>'+
+ songs.map(function(song){return '<div class="card"><div class="song-row"><div class="song-icon">'+song.icon+'</div><div class="song-copy"><strong>'+song.name+'</strong><small>'+song.sub+'</small></div></div><audio controls preload="none" style="width:100%;margin-top:13px" src="'+song.file+'">הדפדפן אינו תומך בהשמעת שמע.</audio><div class="small-note" style="margin-top:7px">'+song.credit+'</div></div>';}).join('')+
+ '<div class="small-note" style="margin-top:12px">קובצי השמע נארזים בתוך קובץ ההתקנה של האפליקציה.</div>';
 }
 function escapeText(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function slidesPage(){
