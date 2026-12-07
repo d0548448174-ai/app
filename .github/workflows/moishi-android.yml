@@ -45,10 +45,18 @@ jobs:
         working-directory: game-source
         run: npm run build
 
-      - name: Create Android project
+      - name: Configure Capacitor and add Android
         working-directory: game-source
         run: |
-          npx cap init "המסע של מוישי" "com.bluejelly.moishisjourney" --web-dir=dist
+          rm -f capacitor.config.ts
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.bluejelly.moishisjourney",
+            "appName": "המסע של מוישי",
+            "webDir": "dist",
+            "bundledWebRuntime": false
+          }
+          EOF
           npx cap add android
           npx cap sync android
 
