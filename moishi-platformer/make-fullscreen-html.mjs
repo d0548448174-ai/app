@@ -19,6 +19,8 @@ if (!fs.existsSync(cssPath) || !fs.existsSync(jsPath)) throw new Error('Built as
 
 let css = fs.readFileSync(cssPath, 'utf8');
 let js = fs.readFileSync(jsPath, 'utf8');
+// Keep literal closing-script sequences from terminating the HTML script element.
+js = js.replaceAll('</script', '<\\/script');
 
 const heroRelative = 'src/assets/images/jerusalem_platformer_hero_1796679460706.jpg';
 const heroPath = path.join(dist, heroRelative);
