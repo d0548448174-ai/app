@@ -1,0 +1,65 @@
+name: Build Moishi Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "moishi-platformer/source.zip"
+      - ".github/workflows/moishi-android.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: ""
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Unpack game source
+        run: |
+          test -f moishi-platformer/source.zip || (echo "Missing moishi-platformer/source.zip" && exit 1)
+          mkdir -p game-source
+          unzip -q moishi-platformer/source.zip -d game-source
+          test -f game-source/package.json || (echo "The ZIP must contain package.json at its root" && exit 1)
+
+      - name: Install web dependencies and Capacitor
+        working-directory: game-source
+        run: |
+          npm install
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Build web game
+        working-directory: game-source
+        run: npm run build
+
+      - name: Create Android project
+        working-directory: game-source
+        run: |
+          npx cap init "המסע של מוישי" "com.bluejelly.moishisjourney" --web-dir=dist
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: game-source/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: moishi-platformer-apk
+          path: game-source/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
