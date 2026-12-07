@@ -48,6 +48,8 @@ header > div {
   padding-right:clamp(8px, 2vw, 24px) !important;
   gap:8px !important;
 }
+main:not(:has(canvas)) { overflow:auto !important; align-items:stretch !important; }
+main:not(:has(canvas)) > div { width:100% !important; max-width:none !important; min-height:100% !important; }
 main {
   flex:1 1 auto !important; min-height:0 !important;
   width:100% !important; box-sizing:border-box !important;
@@ -83,7 +85,9 @@ button { touch-action:manipulation; }
 `;
 
 html = html.replace(cssMatch[0], '<style>\n' + css + '\n' + fullscreenCss + '\n</style>');
-html = html.replace(jsMatch[0], '<script type="module">\n' + js + '\n</script>');
+const inlineScript = '<script type="module">\n' + js + '\n</script>';
+html = html.replace(jsMatch[0], inlineScript);
+html = html.split(jsMatch[0]).join('');
 html = html.replace(/<link[^>]+fonts\.googleapis\.com[^>]*>/gi, '');
 html = html.replace(/<link[^>]+fonts\.gstatic\.com[^>]*>/gi, '');
 html = html.replace('</head>', '<meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"></head>');
