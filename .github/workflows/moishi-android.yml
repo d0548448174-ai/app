@@ -37,6 +37,7 @@ jobs:
       - name: Install web dependencies and Capacitor
         working-directory: game-source
         run: |
+          npm pkg set 'devDependencies.esbuild=^0.28.2'
           npm install
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
 
