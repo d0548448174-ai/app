@@ -9,3 +9,8 @@
 פתח את לשונית Actions ובחר את הריצה האחרונה של **Build Moishi Android APK**. תחת Artifacts נמצא הקובץ `moishi-platformer-apk` שמכיל את קובץ ה-APK.
 
 האפליקציה נבנתה בהצלחה ב-7 בדצמבר 2026.
+
+
+## קובץ HTML מלא למסך
+
+תהליך הבנייה **Build Moishi Fullscreen HTML** יוצר קובץ HTML יחיד הכולל את קוד המשחק, העיצוב ותמונת הפתיחה. פותחים את ריצת הבנייה בלשונית Actions ומורידים את ה-Artifact בשם `moishi-fullscreen-html`. הקובץ מותאם למילוי חלון המסך ואינו תלוי בקובצי JS/CSS נפרדים.
