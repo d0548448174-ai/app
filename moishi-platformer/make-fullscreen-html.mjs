@@ -8,11 +8,11 @@ const indexPath = path.join(dist, 'index.html');
 if (!fs.existsSync(indexPath)) throw new Error('Missing built index.html');
 let html = fs.readFileSync(indexPath, 'utf8');
 
-const cssMatch = html.match(/<link[^>]+href="([^"]+\\.css)"[^>]*>/i);
-const jsMatch = html.match(/<script[^>]+src="([^"]+\\.js)"[^>]*><\\/script>/i);
+const cssMatch = html.match(/<link[^>]+href="([^"]+\.css)"[^>]*>/i);
+const jsMatch = html.match(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/i);
 if (!cssMatch || !jsMatch) throw new Error('Could not find built CSS and JavaScript bundles');
 
-const resolveDist = (url) => path.join(dist, url.replace(/^\\//, ''));
+const resolveDist = (url) => path.join(dist, url.replace(/^\/+/, ''));
 const cssPath = resolveDist(cssMatch[1]);
 const jsPath = resolveDist(jsMatch[1]);
 if (!fs.existsSync(cssPath) || !fs.existsSync(jsPath)) throw new Error('Built asset missing');
@@ -27,8 +27,6 @@ if (fs.existsSync(heroPath)) {
   js = js.split('/' + heroRelative).join('data:image/jpeg;base64,' + data);
 }
 
-// Full-viewport layout. The game drawing area expands to the available screen,
-// while preserving its own internal game logic and touch controls.
 const fullscreenCss = `
 html, body, #root {
   width:100% !important; height:100% !important; min-height:100% !important;
@@ -84,11 +82,10 @@ button { touch-action:manipulation; }
 }
 `;
 
-html = html.replace(cssMatch[0], '<style>\\n' + css + '\\n' + fullscreenCss + '\\n</style>');
-html = html.replace(jsMatch[0], '<script type="module">\\n' + js + '\\n</script>');
-// Remove the remote font fetches so the game opens without needing internet.
-html = html.replace(/<link[^>]+fonts\\.googleapis\\.com[^>]*>/gi, '');
-html = html.replace(/<link[^>]+fonts\\.gstatic\\.com[^>]*>/gi, '');
+html = html.replace(cssMatch[0], '<style>\n' + css + '\n' + fullscreenCss + '\n</style>');
+html = html.replace(jsMatch[0], '<script type="module">\n' + js + '\n</script>');
+html = html.replace(/<link[^>]+fonts\.googleapis\.com[^>]*>/gi, '');
+html = html.replace(/<link[^>]+fonts\.gstatic\.com[^>]*>/gi, '');
 html = html.replace('</head>', '<meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"></head>');
 
 fs.writeFileSync(output, html, 'utf8');
