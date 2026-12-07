@@ -87,9 +87,15 @@ button { touch-action:manipulation; }
 `;
 
 html = html.replace(cssMatch[0], '<style>\n' + css + '\n' + fullscreenCss + '\n</style>');
-const inlineScript = '<script type="module">\n' + js + '\n</script>';
-html = html.replace(jsMatch[0], inlineScript);
-html = html.split(jsMatch[0]).join('');
+const jsBase64 = Buffer.from(js, 'utf8').toString('base64');
+const jsLoader = `<script type="module">
+const encoded = '${jsBase64}';
+const binary = atob(encoded);
+const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+const moduleUrl = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
+import(moduleUrl).catch((error) => console.error('Game startup failed:', error));
+</script>`;
+html = html.replace(jsMatch[0], jsLoader);
 html = html.replace(/<link[^>]+fonts\.googleapis\.com[^>]*>/gi, '');
 html = html.replace(/<link[^>]+fonts\.gstatic\.com[^>]*>/gi, '');
 html = html.replace('</head>', '<meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"></head>');
