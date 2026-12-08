@@ -22,7 +22,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
 
       - name: Download original game source
         shell: pwsh
@@ -43,63 +42,61 @@ jobs:
           }
           Copy-Item "skyward-wings-desktop/electron-main.cjs" (Join-Path $gameDir "electron-main.cjs") -Force
 
-      - name: Configure the game for an offline desktop window
+      - name: Configure the original game as a desktop application
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           Set-Location "skyward-wings"
 
-          # Relative asset paths are required when Vite output is loaded from a local file.
-          $vitePath = "vite.config.ts"
-          $vite = Get-Content $vitePath -Raw
+          # Vite must emit relative paths because Electron opens the built page from disk.
+          $vite = Get-Content "vite.config.ts" -Raw
           if ($vite -notmatch 'base\s*:') {
             $vite = [regex]::Replace($vite, 'return\s*\{\s*plugins:', 'return { base: "./", plugins:', 1)
           }
-          Set-Content -Path $vitePath -Value $vite -Encoding utf8
+          Set-Content -Path "vite.config.ts" -Value $vite -Encoding utf8
 
-          # Remove external Google Fonts links so the desktop app does not depend on the network.
+          # External web fonts are optional and are removed for a self-contained desktop build.
           $html = Get-Content "index.html" -Raw
           $html = [regex]::Replace($html, '\s*<link rel="preconnect" href="https://fonts\.googleapis\.com"\s*/?>', '')
           $html = [regex]::Replace($html, '\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin\s*/?>', '')
           $html = [regex]::Replace($html, '\s*<link\s+href="https://fonts\.googleapis\.com/[^"]+"\s+rel="stylesheet"\s*/?>', '')
           Set-Content -Path "index.html" -Value $html -Encoding utf8
 
-          $package = Get-Content "package.json" -Raw | ConvertFrom-Json
-          $package | Add-Member -NotePropertyName main -NotePropertyValue "electron-main.cjs" -Force
-          $package | Add-Member -NotePropertyName devDependencies -NotePropertyValue ([pscustomobject]@{}) -Force
-          $package.devDependencies | Add-Member -NotePropertyName electron -NotePropertyValue "^35.0.0" -Force
-          $package.devDependencies | Add-Member -NotePropertyName electron-builder -NotePropertyValue "^26.0.12" -Force
-          $package.scripts | Add-Member -NotePropertyName desktop:build -NotePropertyValue "electron-builder --win nsis portable --x64" -Force
+          @'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          pkg.main = 'electron-main.cjs';
+          pkg.scripts = { ...pkg.scripts, 'desktop:build': 'electron-builder --win nsis portable --x64' };
+          pkg.build = {
+            appId: 'org.skywardwings.game',
+            productName: 'Skyward Wings 3D',
+            directories: { output: 'release' },
+            files: ['dist/**/*', 'electron-main.cjs', 'package.json'],
+            win: {
+              target: [
+                { target: 'nsis', arch: ['x64'] },
+                { target: 'portable', arch: ['x64'] }
+              ]
+            },
+            nsis: {
+              oneClick: false,
+              allowToChangeInstallationDirectory: true,
+              createDesktopShortcut: true,
+              createStartMenuShortcut: true
+            },
+            portable: {
+              artifactName: 'Skyward-Wings-Portable-${version}.${ext}'
+            }
+          };
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          '@ | node
 
-          $build = [pscustomobject]@{
-            appId = "org.skywardwings.game"
-            productName = "Skyward Wings 3D"
-            directories = [pscustomobject]@{ output = "release" }
-            files = @("dist/**/*", "electron-main.cjs", "package.json")
-            win = [pscustomobject]@{
-              target = @(
-                [pscustomobject]@{ target = "nsis"; arch = @("x64") },
-                [pscustomobject]@{ target = "portable"; arch = @("x64") }
-              )
-            }
-            nsis = [pscustomobject]@{
-              oneClick = $false
-              allowToChangeInstallationDirectory = $true
-              createDesktopShortcut = $true
-              createStartMenuShortcut = $true
-            }
-            portable = [pscustomobject]@{
-              artifactName = "Skyward-Wings-Portable-${version}.${ext}"
-            }
-          }
-          $package | Add-Member -NotePropertyName build -NotePropertyValue $build -Force
-          $package | ConvertTo-Json -Depth 20 | Set-Content "package.json" -Encoding utf8
-
-      - name: Install dependencies
+      - name: Install game and desktop dependencies
         shell: pwsh
         run: |
           Set-Location "skyward-wings"
           npm install --no-audit --no-fund
+          npm install --save-dev electron electron-builder --no-audit --no-fund
 
       - name: Build the original 3D game
         shell: pwsh
