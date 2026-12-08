@@ -43,12 +43,12 @@ jobs:
       - name: Build Android APK
         working-directory: game-source
         run: |
-          DIST_URL="https://services.gradle.org/distributions/gradle-9.3.1-bin.zip"
+          DIST_URL="https://services.gradle.org/distributions/gradle-8.13-bin.zip"
           DIST_FILE="${DIST_URL##*/}"
           DIST_DIR="${DIST_FILE%-bin.zip}"
           cat > gradle/libs.versions.toml <<'EOF'
           [versions]
-          agp = "9.0.0"
+          agp = "8.13.2"
           kotlin = "2.2.21"
           ksp = "2.2.21-2.0.4"
           secrets = "2.0.1"
@@ -100,7 +100,6 @@ jobs:
           sed -i '/kotlin-compose =/a kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }' gradle/libs.versions.toml
           sed -i '/alias(libs.plugins.kotlin.compose) apply false/a\  alias(libs.plugins.kotlin.android) apply false' build.gradle.kts
           sed -i '/alias(libs.plugins.kotlin.compose)/a\  alias(libs.plugins.kotlin.android)' app/build.gradle.kts
-          echo 'android.builtInKotlin=false' >> gradle.properties
           echo "Downloading configured Gradle distribution: $DIST_URL"
           curl -fL "$DIST_URL" -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
