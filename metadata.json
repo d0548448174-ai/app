@@ -1,0 +1,6 @@
+{
+  "name": "מריו חרדי 3D",
+  "description": "משחק פלטפורמה תלת-מימדי מלא של מריו חרדי עם דמות תלת-מימדית מפורטת ושלבים מאתגרים.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
