@@ -43,7 +43,8 @@ jobs:
       - name: Build Android APK
         working-directory: game-source
         run: |
-          DIST_URL="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | sed 's/^distributionUrl=//' | sed 's/\\\\//g')"
+          DIST_URL="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | sed 's/^distributionUrl=//')"
+          DIST_URL="${DIST_URL//\\\\/}"
           DIST_FILE="${DIST_URL##*/}"
           DIST_DIR="${DIST_FILE%-bin.zip}"
           echo "Downloading configured Gradle distribution: $DIST_URL"
