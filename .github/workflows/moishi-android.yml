@@ -46,6 +46,12 @@ jobs:
           DIST_URL="https://services.gradle.org/distributions/gradle-9.3.1-bin.zip"
           DIST_FILE="${DIST_URL##*/}"
           DIST_DIR="${DIST_FILE%-bin.zip}"
+          echo "===== settings.gradle.kts ====="
+          cat settings.gradle.kts
+          echo "===== gradle/libs.versions.toml ====="
+          cat gradle/libs.versions.toml
+          echo "===== build.gradle.kts ====="
+          cat build.gradle.kts
           echo "Downloading configured Gradle distribution: $DIST_URL"
           curl -fL "$DIST_URL" -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
