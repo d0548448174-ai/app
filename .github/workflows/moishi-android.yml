@@ -14,61 +14,50 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: Inspect and extract the newly uploaded game ZIP
+      - name: Validate and extract the uploaded native Android project
         run: |
           unzip -tq "מוישי-3d (1).zip"
           mkdir -p game-source
           unzip -q "מוישי-3d (1).zip" -d game-source
-          find game-source -maxdepth 3 -type f | head -80
-          test -f game-source/package.json || (echo "ZIP must contain package.json at its root" && exit 1)
+          echo "Project files:"
+          find game-source -maxdepth 4 -type f | head -100
+          if [ ! -f game-source/gradlew ]; then
+            ROOT="$(find game-source -mindepth 2 -maxdepth 4 -name gradlew -type f | head -1 | xargs -r dirname)"
+            if [ -n "$ROOT" ]; then
+              mkdir -p game-root
+              cp -a "$ROOT"/. game-root/
+              rm -rf game-source
+              mv game-root game-source
+            fi
+          fi
+          test -f game-source/gradlew || (echo "Could not find Android Gradle wrapper in uploaded ZIP" && exit 1)
+          test -f game-source/settings.gradle.kts -o -f game-source/settings.gradle || (echo "Android Gradle settings file is missing" && exit 1)
+          test -f game-source/app/build.gradle.kts -o -f game-source/app/build.gradle || (echo "Android app module is missing" && exit 1)
 
-      - name: Install web dependencies and Capacitor
+      - name: Build Android APK
         working-directory: game-source
-        run: |
-          npm pkg set 'devDependencies.esbuild=^0.28.2'
-          npm install
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-
-      - name: Build web game
-        working-directory: game-source
-        run: npm run build
-
-      - name: Configure Capacitor and add Android
-        working-directory: game-source
-        run: |
-          rm -f capacitor.config.ts
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.bluejelly.moishisjourney",
-            "appName": "המסע של מוישי",
-            "webDir": "dist",
-            "bundledWebRuntime": false
-          }
-          EOF
-          npx cap add android
-          npx cap sync android
-
-      - name: Build debug APK
-        working-directory: game-source/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK
+        run: |
+          APK="$(find game-source -path '*/build/outputs/apk/debug/*.apk' -type f | head -1)"
+          test -n "$APK" || (echo "APK was not produced" && exit 1)
+          mkdir -p output
+          cp "$APK" output/moishi-android-debug.apk
+          ls -lh output/moishi-android-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: moishi-new-upload-apk
-          path: game-source/android/app/build/outputs/apk/debug/app-debug.apk
+          path: output/moishi-android-debug.apk
           if-no-files-found: error
           retention-days: 14
