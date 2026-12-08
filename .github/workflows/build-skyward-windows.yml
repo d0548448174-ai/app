@@ -67,7 +67,7 @@ jobs:
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
           pkg.main = 'electron-main.cjs';
           pkg.devDependencies = { ...pkg.devDependencies, esbuild: '^0.28.2' };
-pkg.scripts = { ...pkg.scripts, 'desktop:build': 'electron-builder --win nsis portable --x64' };
+          pkg.scripts = { ...pkg.scripts, 'desktop:build': 'electron-builder --win nsis portable --x64' };
           pkg.build = {
             appId: 'org.skywardwings.game',
             productName: 'Skyward Wings 3D',
