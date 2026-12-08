@@ -43,8 +43,13 @@ jobs:
       - name: Build Android APK
         working-directory: game-source
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          DIST_URL="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | sed 's/^distributionUrl=//' | sed 's/\\\\//g')"
+          DIST_FILE="${DIST_URL##*/}"
+          DIST_DIR="${DIST_FILE%-bin.zip}"
+          echo "Downloading configured Gradle distribution: $DIST_URL"
+          curl -fL "$DIST_URL" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          "/tmp/$DIST_DIR/bin/gradle" --no-daemon assembleDebug
 
       - name: Verify APK
         run: |
