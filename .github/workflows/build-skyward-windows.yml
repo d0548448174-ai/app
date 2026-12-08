@@ -66,7 +66,8 @@ jobs:
           const fs = require('node:fs');
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
           pkg.main = 'electron-main.cjs';
-          pkg.scripts = { ...pkg.scripts, 'desktop:build': 'electron-builder --win nsis portable --x64' };
+          pkg.devDependencies = { ...pkg.devDependencies, esbuild: '^0.28.2' };
+pkg.scripts = { ...pkg.scripts, 'desktop:build': 'electron-builder --win nsis portable --x64' };
           pkg.build = {
             appId: 'org.skywardwings.game',
             productName: 'Skyward Wings 3D',
@@ -95,8 +96,7 @@ jobs:
         shell: pwsh
         run: |
           Set-Location "skyward-wings"
-          npm install --no-audit --no-fund
-          npm install --save-dev electron electron-builder --no-audit --no-fund
+          npm install --save-dev electron electron-builder esbuild@^0.28.2 --no-audit --no-fund
 
       - name: Build the original 3D game
         shell: pwsh
