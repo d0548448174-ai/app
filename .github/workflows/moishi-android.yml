@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "moishi-platformer/source-*.b64"
+      - "מוישי-3d (1).zip"
       - ".github/workflows/moishi-android.yml"
 
 jobs:
@@ -25,14 +25,13 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Reassemble game source archive
+      - name: Inspect and extract the newly uploaded game ZIP
         run: |
-          cat moishi-platformer/source-*.b64 > /tmp/moishi-source.gz.b64
-          base64 --decode /tmp/moishi-source.gz.b64 | gzip -dc > /tmp/moishi-source.zip
-          unzip -tq /tmp/moishi-source.zip
+          unzip -tq "מוישי-3d (1).zip"
           mkdir -p game-source
-          unzip -q /tmp/moishi-source.zip -d game-source
-          test -f game-source/package.json || (echo "The ZIP must contain package.json at its root" && exit 1)
+          unzip -q "מוישי-3d (1).zip" -d game-source
+          find game-source -maxdepth 3 -type f | head -80
+          test -f game-source/package.json || (echo "ZIP must contain package.json at its root" && exit 1)
 
       - name: Install web dependencies and Capacitor
         working-directory: game-source
@@ -69,7 +68,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: moishi-platformer-apk
+          name: moishi-new-upload-apk
           path: game-source/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
