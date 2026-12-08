@@ -1,0 +1,1 @@
+Windows desktop build workflow is configured in .github/workflows/build-skyward-windows.yml. It downloads the original source archive from Issue #4, bundles the game with Electron, and publishes installer and portable EXE files as a GitHub Actions artifact.
