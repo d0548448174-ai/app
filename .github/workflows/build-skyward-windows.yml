@@ -1,0 +1,122 @@
+name: Build Skyward Wings 3D for Windows
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-skyward-windows.yml"
+      - "skyward-wings-desktop/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Download original game source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sourceUrl = "https://github.com/user-attachments/files/36067592/-.-.-skyward-wings-3d.zip"
+          $archive = Join-Path $env:RUNNER_TEMP "skyward-wings-source.zip"
+          curl.exe --fail --location --retry 3 --output $archive $sourceUrl
+          if ($LASTEXITCODE -ne 0) { throw "Could not download the original game source from its GitHub attachment." }
+          if (-not (Test-Path $archive) -or (Get-Item $archive).Length -lt 20000) {
+            throw "The downloaded source archive is missing or unexpectedly small."
+          }
+          $gameDir = Join-Path $env:GITHUB_WORKSPACE "skyward-wings"
+          New-Item -ItemType Directory -Force -Path $gameDir | Out-Null
+          Expand-Archive -Path $archive -DestinationPath $gameDir -Force
+          if (-not (Test-Path (Join-Path $gameDir "package.json"))) {
+            throw "The ZIP did not contain the expected game project (package.json)."
+          }
+          Copy-Item "skyward-wings-desktop/electron-main.cjs" (Join-Path $gameDir "electron-main.cjs") -Force
+
+      - name: Configure the game for an offline desktop window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-Location "skyward-wings"
+
+          # Relative asset paths are required when Vite output is loaded from a local file.
+          $vitePath = "vite.config.ts"
+          $vite = Get-Content $vitePath -Raw
+          if ($vite -notmatch 'base\s*:') {
+            $vite = [regex]::Replace($vite, 'return\s*\{\s*plugins:', 'return { base: "./", plugins:', 1)
+          }
+          Set-Content -Path $vitePath -Value $vite -Encoding utf8
+
+          # Remove external Google Fonts links so the desktop app does not depend on the network.
+          $html = Get-Content "index.html" -Raw
+          $html = [regex]::Replace($html, '\s*<link rel="preconnect" href="https://fonts\.googleapis\.com"\s*/?>', '')
+          $html = [regex]::Replace($html, '\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin\s*/?>', '')
+          $html = [regex]::Replace($html, '\s*<link\s+href="https://fonts\.googleapis\.com/[^"]+"\s+rel="stylesheet"\s*/?>', '')
+          Set-Content -Path "index.html" -Value $html -Encoding utf8
+
+          $package = Get-Content "package.json" -Raw | ConvertFrom-Json
+          $package | Add-Member -NotePropertyName main -NotePropertyValue "electron-main.cjs" -Force
+          $package | Add-Member -NotePropertyName devDependencies -NotePropertyValue ([pscustomobject]@{}) -Force
+          $package.devDependencies | Add-Member -NotePropertyName electron -NotePropertyValue "^35.0.0" -Force
+          $package.devDependencies | Add-Member -NotePropertyName electron-builder -NotePropertyValue "^26.0.12" -Force
+          $package.scripts | Add-Member -NotePropertyName desktop:build -NotePropertyValue "electron-builder --win nsis portable --x64" -Force
+
+          $build = [pscustomobject]@{
+            appId = "org.skywardwings.game"
+            productName = "Skyward Wings 3D"
+            directories = [pscustomobject]@{ output = "release" }
+            files = @("dist/**/*", "electron-main.cjs", "package.json")
+            win = [pscustomobject]@{
+              target = @(
+                [pscustomobject]@{ target = "nsis"; arch = @("x64") },
+                [pscustomobject]@{ target = "portable"; arch = @("x64") }
+              )
+            }
+            nsis = [pscustomobject]@{
+              oneClick = $false
+              allowToChangeInstallationDirectory = $true
+              createDesktopShortcut = $true
+              createStartMenuShortcut = $true
+            }
+            portable = [pscustomobject]@{
+              artifactName = "Skyward-Wings-Portable-${version}.${ext}"
+            }
+          }
+          $package | Add-Member -NotePropertyName build -NotePropertyValue $build -Force
+          $package | ConvertTo-Json -Depth 20 | Set-Content "package.json" -Encoding utf8
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          Set-Location "skyward-wings"
+          npm install --no-audit --no-fund
+
+      - name: Build the original 3D game
+        shell: pwsh
+        run: |
+          Set-Location "skyward-wings"
+          npm run build
+
+      - name: Package Windows installer and portable EXE
+        shell: pwsh
+        run: |
+          Set-Location "skyward-wings"
+          npm run desktop:build
+
+      - name: Upload Windows EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Skyward-Wings-Windows-EXE
+          path: skyward-wings/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
