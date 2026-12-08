@@ -100,6 +100,13 @@ jobs:
           sed -i '/kotlin-compose =/a kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }' gradle/libs.versions.toml
           sed -i '/alias(libs.plugins.kotlin.compose) apply false/a\  alias(libs.plugins.kotlin.android) apply false' build.gradle.kts
           sed -i '/alias(libs.plugins.kotlin.compose)/a\  alias(libs.plugins.kotlin.android)' app/build.gradle.kts
+          cat >> app/build.gradle.kts <<'EOF'
+          kotlin {
+            compilerOptions {
+              jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+            }
+          }
+          EOF
           echo 'android.useAndroidX=true' >> gradle.properties
           keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           echo "Downloading configured Gradle distribution: $DIST_URL"
