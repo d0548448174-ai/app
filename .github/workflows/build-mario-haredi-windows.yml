@@ -1,0 +1,168 @@
+name: Build Mario Haredi 3D for Windows
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-mario-haredi-windows.yml"
+      - "מריו-חרדי-3d.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mario-haredi-source/package.json
+
+      - name: Extract the uploaded game
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not (Test-Path "מריו-חרדי-3d.zip")) {
+            throw "The uploaded source file מריו-חרדי-3d.zip was not found in the repository root."
+          }
+          $gameDir = Join-Path $env:GITHUB_WORKSPACE "mario-haredi-source"
+          New-Item -ItemType Directory -Force -Path $gameDir | Out-Null
+          Expand-Archive -LiteralPath "מריו-חרדי-3d.zip" -DestinationPath $gameDir -Force
+          if (-not (Test-Path (Join-Path $gameDir "package.json"))) {
+            throw "The ZIP does not contain package.json at its root."
+          }
+          if (-not (Test-Path (Join-Path $gameDir "src/App.tsx"))) {
+            throw "The ZIP does not contain the expected game source src/App.tsx."
+          }
+
+      - name: Prepare the game for offline desktop use
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-Location "mario-haredi-source"
+
+          # Make built asset paths relative so Electron can load the game from disk.
+          $vite = Get-Content "vite.config.ts" -Raw
+          if ($vite -notmatch 'base\s*:') {
+            $vite = [regex]::Replace($vite, 'return\s*\{', 'return {' + "`n    base: './',", 1)
+          }
+          Set-Content -Path "vite.config.ts" -Value $vite -Encoding utf8
+
+          # The bagir logo is served from the public folder; use a file-relative path in Electron.
+          $logo = Get-Content "src/game/bagirLogo.ts" -Raw
+          $logo = $logo.Replace("'/assets/", "'./assets/").Replace('"/assets/', '"./assets/')
+          Set-Content -Path "src/game/bagirLogo.ts" -Value $logo -Encoding utf8
+
+          # Remove optional Google Fonts network references; system fallbacks remain available.
+          $html = Get-Content "index.html" -Raw
+          $html = [regex]::Replace($html, '\s*<link rel="preconnect" href="https://fonts\.googleapis\.com"\s*/?>', '')
+          $html = [regex]::Replace($html, '\s*<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin\s*/?>', '')
+          $html = [regex]::Replace($html, '\s*<link\s+href="https://fonts\.googleapis\.com/[^"]+"\s+rel="stylesheet"\s*/?>', '')
+          Set-Content -Path "index.html" -Value $html -Encoding utf8
+
+          @'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          pkg.main = 'electron-main.cjs';
+          pkg.scripts = {
+            ...pkg.scripts,
+            'desktop:build': 'electron-builder --win portable --x64'
+          };
+          pkg.build = {
+            appId: 'com.meduzablue.marioharedi3d',
+            productName: 'Mario Haredi 3D',
+            directories: { output: 'release' },
+            files: ['dist/**/*', 'electron-main.cjs', 'package.json'],
+            asar: true,
+            win: {
+              target: [{ target: 'portable', arch: ['x64'] }],
+              artifactName: 'Mario-Haredi-3D-Portable-${version}.${ext}'
+            }
+          };
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          '@ | node
+
+          @'
+          const { app, BrowserWindow, Menu } = require('electron');
+          const path = require('node:path');
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1366,
+              height: 900,
+              minWidth: 960,
+              minHeight: 640,
+              show: false,
+              autoHideMenuBar: true,
+              backgroundColor: '#020617',
+              title: 'מריו חרדי 3D',
+              webPreferences: {
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: true
+              }
+            });
+            Menu.setApplicationMenu(null);
+            win.once('ready-to-show', () => win.show());
+            win.loadFile(path.join(__dirname, 'dist', 'index.html'));
+          }
+
+          app.whenReady().then(() => {
+            createWindow();
+            app.on('activate', () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+
+          app.on('window-all-closed', () => {
+            if (process.platform !== 'darwin') app.quit();
+          });
+          '@ | Set-Content -Path "electron-main.cjs" -Encoding utf8
+
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-Location "mario-haredi-source"
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
+          npm install --save-dev electron electron-builder --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "Electron desktop dependencies could not be installed." }
+
+      - name: Build the 3D game
+        shell: pwsh
+        run: |
+          Set-Location "mario-haredi-source"
+          npm run build
+          if ($LASTEXITCODE -ne 0) { throw "The Vite production build failed." }
+          if (-not (Test-Path "dist/index.html")) { throw "The build did not create dist/index.html." }
+
+      - name: Package one portable Windows EXE
+        shell: pwsh
+        run: |
+          Set-Location "mario-haredi-source"
+          npm run desktop:build
+          if ($LASTEXITCODE -ne 0) { throw "The Windows EXE packaging step failed." }
+          $exe = Get-ChildItem "release" -Filter "*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "No Windows EXE was produced." }
+          Write-Host "Created $($exe.FullName) ($($exe.Length) bytes)"
+
+      - name: Publish direct EXE download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mario-haredi-3d-latest
+          name: "מריו חרדי 3D – הורדה אחרונה"
+          body: "קובץ EXE עצמאי להפעלת המשחק במחשב Windows. אין צורך להתקין Node.js או להוריד רכיבי פיתוח במחשב."
+          files: mario-haredi-source/release/*.exe
+          overwrite_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
