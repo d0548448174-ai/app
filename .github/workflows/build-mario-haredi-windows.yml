@@ -54,9 +54,11 @@ jobs:
           Set-Content -Path "vite.config.ts" -Value $vite -Encoding utf8
 
           # The bagir logo is served from the public folder; use a file-relative path in Electron.
-          $logo = Get-Content "src/game/bagirLogo.ts" -Raw
-          $logo = $logo.Replace("'/assets/", "'./assets/").Replace('"/assets/', '"./assets/')
-          Set-Content -Path "src/game/bagirLogo.ts" -Value $logo -Encoding utf8
+          if (Test-Path "src/game/bagirLogo.ts") {
+            $logo = Get-Content "src/game/bagirLogo.ts" -Raw
+            $logo = $logo.Replace("'/assets/", "'./assets/").Replace('"/assets/', '"./assets/')
+            Set-Content -Path "src/game/bagirLogo.ts" -Value $logo -Encoding utf8
+          }
 
           # Remove optional Google Fonts network references; system fallbacks remain available.
           $html = Get-Content "index.html" -Raw
