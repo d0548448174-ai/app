@@ -71,6 +71,8 @@ jobs:
           const fs = require('node:fs');
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
           pkg.main = 'electron-main.cjs';
+          // Vite 8 requires a newer esbuild than the source archive pins.
+          pkg.devDependencies = { ...pkg.devDependencies, esbuild: '^0.28.2' };
           pkg.scripts = {
             ...pkg.scripts,
             'desktop:build': 'electron-builder --win portable --x64'
