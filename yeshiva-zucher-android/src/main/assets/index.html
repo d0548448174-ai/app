@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123447">
+  <title>ישיבע זוכר</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">י</div>
+      <div><h1>ישיבע זוכר</h1><p>עדכונים מעולם הישיבות</p></div>
+    </div>
+    <div class="offline"><span></span> פועל ללא אינטרנט</div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="intro-kicker">העדכונים שלך, תמיד איתך</div>
+      <h2>מה חדש בעולם הישיבות?</h2>
+      <p>הפרסומים והתמונות שנשמרו בסנכרון האחרון מהמחשב.</p>
+      <div class="stats"><strong id="count">0</strong><span>פרסומים שמורים</span><span class="dot">•</span><span id="sync-time">ממתין לסנכרון ראשון</span></div>
+    </section>
+    <section class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input id="search" type="search" placeholder="חיפוש בפרסומים השמורים..." autocomplete="off">
+      <button id="clear" aria-label="נקה חיפוש">×</button>
+    </section>
+    <div class="section-heading"><h3>הפרסומים האחרונים</h3><span id="shown"></span></div>
+    <section id="feed" class="feed" aria-live="polite"></section>
+    <section id="empty" class="empty" hidden>
+      <div class="empty-icon">▤</div>
+      <h3>עדיין לא התקבלו פרסומים</h3>
+      <p>חבר את הטלפון למחשב באמצעות כבל USB והפעל את תוכנת הסנכרון. לאחר ההעברה, פתח מחדש את האפליקציה.</p>
+    </section>
+    <section id="no-results" class="empty" hidden><h3>לא נמצאו תוצאות</h3><p>נסה מילת חיפוש אחרת.</p></section>
+  </main>
+  <footer>ישיבע זוכר · קריאה מקומית ללא חיבור לרשת</footer>
+  <script src="app.js"></script>
+</body>
+</html>
