@@ -22,14 +22,15 @@
   }
   function render() {
     const query = $("search").value.trim().toLowerCase();
-    const visible = allPosts.filter(post => {
+    const matches = allPosts.filter(post => {
       const haystack = (post.text || "") + " " + (post.date || "");
       return !query || haystack.toLowerCase().includes(query);
     });
+    const visible = matches.slice(0, 35);
     $("count").textContent = allPosts.length.toLocaleString("he-IL");
-    $("shown").textContent = visible.length ? visible.length + " מוצגים" : "";
+    $("shown").textContent = matches.length ? (visible.length + " מתוך " + matches.length) : "";
     $("feed").innerHTML = visible.map((post, index) => {
-      const imgs = (post.images || []).slice(0, 8).map(imageMarkup).filter(Boolean).join("");
+      const imgs = (post.images || []).slice(0, 2).map(imageMarkup).filter(Boolean).join("");
       const imageCount = (imgs.match(/<img/g) || []).length;
       return '<article class="post"><div class="post-head"><span class="post-date">' +
         esc(formatDate(post.date)) + '</span><span class="post-number">פרסום ' +
@@ -39,7 +40,7 @@
         '</article>';
     }).join("");
     $("empty").hidden = allPosts.length !== 0;
-    $("no-results").hidden = allPosts.length === 0 || visible.length !== 0;
+    $("no-results").hidden = allPosts.length === 0 || matches.length !== 0;
     $("sync-time").textContent = lastUpdated ? "עודכן: " + lastUpdated : "ממתין לסנכרון ראשון";
   }
   window.refreshFromDevice = function() {
