@@ -108,14 +108,18 @@ public class MainActivity extends Activity {
         if (requestCode != REQUEST_UPDATE_FILE) return;
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
-        try {
-            importUpdate(uri);
-            Toast.makeText(this, "ישיבע זוכר עודכן בהצלחה", Toast.LENGTH_LONG).show();
-            refreshPage();
-        } catch (Exception ex) {
-            String message = ex.getMessage() == null ? "לא ניתן לייבא את קובץ העדכון" : ex.getMessage();
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
-        }
+        new Thread(() -> {
+            try {
+                importUpdate(uri);
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "ישיבע זוכר עודכן בהצלחה", Toast.LENGTH_LONG).show();
+                    refreshPage();
+                });
+            } catch (Exception ex) {
+                String message = ex.getMessage() == null ? "לא ניתן לייבא את קובץ העדכון" : ex.getMessage();
+                runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_LONG).show());
+            }
+        }).start();
     }
 
     private void importUpdate(Uri uri) throws Exception {
@@ -128,9 +132,10 @@ public class MainActivity extends Activity {
         long totalBytes = 0;
         byte[] buffer = new byte[8192];
 
-        try (InputStream raw = getContentResolver().openInputStream(uri);
-             ZipInputStream zip = new ZipInputStream(raw)) {
-            if (raw == null) throw new IOException("לא ניתן לפתוח את קובץ העדכון");
+        InputStream raw = getContentResolver().openInputStream(uri);
+        if (raw == null) throw new IOException("לא ניתן לפתוח את קובץ העדכון");
+        try (InputStream stream = raw;
+             ZipInputStream zip = new ZipInputStream(stream)) {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 if (entry.isDirectory()) continue;
