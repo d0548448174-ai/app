@@ -56,5 +56,13 @@
   $("search").addEventListener("input", () => { showLimit = 35; render(); });
   $("more").addEventListener("click", () => { showLimit += 35; render(); });
   $("clear").addEventListener("click", () => { $("search").value = ""; showLimit = 35; render(); });
+  $("import-update").addEventListener("click", () => {
+    $("import-status").textContent = "בחר את הקובץ „ישיבע זוכר עדכון.zip” מתוך ההורדות בטלפון.";
+    try {
+      NativeApp.pickUpdateFile();
+    } catch (_) {
+      $("import-status").textContent = "לא ניתן לפתוח את בוחר הקבצים במכשיר זה.";
+    }
+  });
   window.refreshFromDevice();
 })();
