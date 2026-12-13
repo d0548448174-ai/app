@@ -45,6 +45,12 @@
     $("more").hidden = matches.length <= visible.length;
     $("sync-time").textContent = lastUpdated ? "עודכן: " + lastUpdated : "ממתין לסנכרון ראשון";
   }
+  window.onImportFinished = function(ok) {
+    $("import-status").textContent = ok
+      ? "העדכון נטען בהצלחה. הפרסומים והתמונות זמינים כעת ללא אינטרנט."
+      : "לא ניתן לטעון את קובץ העדכון.";
+    if (ok) window.refreshFromDevice();
+  };
   window.refreshFromDevice = function() {
     try {
       const data = JSON.parse(NativeApp.getPostsJson() || "{}");
