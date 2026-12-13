@@ -199,21 +199,21 @@ jobs:
               <path android:fillColor="#F5C447" android:pathData="M8,0h92a8,8 0,0 1,8 8v92a8,8 0,0 1,-8 8H8a8,8 0,0 1,-8 -8V8a8,8 0,0 1,8 -8z"/>
               <path android:fillColor="#0875C9" android:pathData="M13,5h82a8,8 0,0 1,8 8v82a8,8 0,0 1,-8 8H13a8,8 0,0 1,-8 -8V13a8,8 0,0 1,8 -8z"/>
               <path android:fillColor="#FFFFFF" android:fillAlpha="0.12" android:pathData="M0,68L108,22V0H0z"/>
-              <path android:strokeColor="#C78D3B" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M20,104L48,74M88,104L60,74"/>
-              <path android:strokeColor="#EBC276" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M26,99L82,99M32,91L76,91M39,83L69,83"/>
+              <path android:fillColor="#00000000" android:strokeColor="#C78D3B" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M20,104L48,74M88,104L60,74"/>
+              <path android:fillColor="#00000000" android:strokeColor="#EBC276" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M26,99L82,99M32,91L76,91M39,83L69,83"/>
               <path android:fillColor="#F2C59D" android:pathData="M42,26a12,12 0,1 0,24 0a12,12 0,1 0,-24 0"/>
               <path android:fillColor="#171A20" android:pathData="M40,24c1,-13 27,-16 29,0c-9,-5 -19,-5 -29,0z"/>
               <path android:fillColor="#171A20" android:pathData="M43,35c-4,7 -4,12 -1,17l-7,2c-4,-12 -1,-21 8,-26zM64,35c4,7 4,12 1,17l7,2c4,-12 1,-21 -8,-26z"/>
               <path android:fillColor="#20232A" android:pathData="M37,45l17,-5 18,7 8,27 -10,13H37L27,73z"/>
               <path android:fillColor="#FFFFFF" android:pathData="M48,42l6,8 6,-8 5,5 -8,21h-6l-8,-21z"/>
               <path android:fillColor="#F2C59D" android:pathData="M29,54c-7,3 -11,10 -8,14c3,3 9,-1 15,-8zM76,53c8,2 12,8 10,13c-2,4 -9,1 -15,-5z"/>
-              <path android:strokeColor="#171A20" android:strokeWidth="8" android:strokeLineCap="round" android:pathData="M43,81L34,94M64,81L77,91"/>
-              <path android:strokeColor="#171A20" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M34,94L28,99M77,91L85,97"/>
+              <path android:fillColor="#00000000" android:strokeColor="#171A20" android:strokeWidth="8" android:strokeLineCap="round" android:pathData="M43,81L34,94M64,81L77,91"/>
+              <path android:fillColor="#00000000" android:strokeColor="#171A20" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M34,94L28,99M77,91L85,97"/>
               <path android:fillColor="#6E3E20" android:pathData="M14,47h14v22H14z"/>
               <path android:fillColor="#C58A48" android:pathData="M16,49h10v18H16z"/>
               <path android:fillColor="#F5C447" android:pathData="M15,48h12v3H15zM15,65h12v3H15z"/>
               <path android:fillColor="#F5C447" android:pathData="M15,26a6,6 0,1 0,12 0a6,6 0,1 0,-12 0M82,40a7,7 0,1 0,14 0a7,7 0,1 0,-14 0"/>
-              <path android:strokeColor="#FFF0A3" android:strokeWidth="2" android:pathData="M21,22v8M17,26h8M89,35v10M84,40h10"/>
+              <path android:fillColor="#00000000" android:strokeColor="#FFF0A3" android:strokeWidth="2" android:pathData="M21,22v8M17,26h8M89,35v10M84,40h10"/>
           </vector>
           EOF
 
