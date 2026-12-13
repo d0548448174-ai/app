@@ -1,6 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap');
 :root{--navy:#123447;--teal:#3b8990;--ink:#1f3038;--muted:#72818a;--paper:#f4f6f7;--line:#e6ebed}
-*{box-sizing:border-box}html{background:var(--paper)}body{margin:0;background:var(--paper);color:var(--ink);font-family:Heebo,Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}html{background:var(--paper)}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif;min-height:100vh}
 .top{background:linear-gradient(125deg,#102d40,#1a5866);color:white;padding:22px 20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 5px 20px #0d273522}
 .brand{display:flex;align-items:center;gap:12px}.brand-mark{width:45px;height:45px;border:1px solid #ffffff66;border-radius:15px;display:grid;place-items:center;font-size:25px;font-weight:900;color:#f5d99a;background:#ffffff12}
 h1{font-size:23px;margin:0;font-weight:900;letter-spacing:-.5px}.brand p{margin:1px 0 0;color:#c6d9df;font-size:12px}.offline{font-size:11px;color:#d3e7e5;white-space:nowrap;background:#ffffff12;padding:7px 10px;border-radius:30px}.offline span{display:inline-block;width:7px;height:7px;background:#82d4a9;border-radius:50%;margin-left:5px}
