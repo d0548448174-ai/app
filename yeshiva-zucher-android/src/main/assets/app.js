@@ -2,6 +2,7 @@
   const $ = (id) => document.getElementById(id);
   let allPosts = [];
   let lastUpdated = "";
+  let showLimit = 35;
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, ch => ({
       "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -26,7 +27,7 @@
       const haystack = (post.text || "") + " " + (post.date || "");
       return !query || haystack.toLowerCase().includes(query);
     });
-    const visible = matches.slice(0, 35);
+    const visible = matches.slice(0, showLimit);
     $("count").textContent = allPosts.length.toLocaleString("he-IL");
     $("shown").textContent = matches.length ? (visible.length + " מתוך " + matches.length) : "";
     $("feed").innerHTML = visible.map((post, index) => {
@@ -41,6 +42,7 @@
     }).join("");
     $("empty").hidden = allPosts.length !== 0;
     $("no-results").hidden = allPosts.length === 0 || matches.length !== 0;
+    $("more").hidden = matches.length <= visible.length;
     $("sync-time").textContent = lastUpdated ? "עודכן: " + lastUpdated : "ממתין לסנכרון ראשון";
   }
   window.refreshFromDevice = function() {
@@ -51,7 +53,8 @@
       render();
     } catch (error) { allPosts = []; render(); }
   };
-  $("search").addEventListener("input", render);
-  $("clear").addEventListener("click", () => { $("search").value = ""; render(); });
+  $("search").addEventListener("input", () => { showLimit = 35; render(); });
+  $("more").addEventListener("click", () => { showLimit += 35; render(); });
+  $("clear").addEventListener("click", () => { $("search").value = ""; showLimit = 35; render(); });
   window.refreshFromDevice();
 })();
