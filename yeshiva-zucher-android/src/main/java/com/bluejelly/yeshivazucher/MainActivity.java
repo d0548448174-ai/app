@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
                 String mime = lower.endsWith(".png") ? "image/png" :
                     lower.endsWith(".webp") ? "image/webp" :
                     lower.endsWith(".gif") ? "image/gif" : "image/jpeg";
-                return "data:" + mime + ";base64;" + Base64.encodeToString(bytes, Base64.NO_WRAP);
+                return "data:" + mime + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP);
             } catch (IOException ex) { return ""; }
         }
     }
