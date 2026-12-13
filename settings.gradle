@@ -4,3 +4,4 @@ rootProject.name = "M36MusicTools"
 include(":app")
 include(":music-ai-android")
 include(":offline-game")
+include(":yeshiva-zucher-android")
