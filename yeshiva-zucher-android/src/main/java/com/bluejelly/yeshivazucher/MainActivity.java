@@ -113,6 +113,7 @@ public class MainActivity extends Activity {
                 importUpdate(uri);
                 runOnUiThread(() -> {
                     Toast.makeText(this, "ישיבע זוכר עודכן בהצלחה", Toast.LENGTH_LONG).show();
+                    if (webView != null) webView.evaluateJavascript("if(window.onImportFinished){window.onImportFinished(true);}", null);
                     refreshPage();
                 });
             } catch (Exception ex) {
