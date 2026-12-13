@@ -312,7 +312,7 @@ def send_to_phone(adb, serial):
     adb_run(adb, serial, "push", str(POSTS_FILE), target + "/posts.json")
     adb_run(adb, serial, "push", str(SYNC_FILE), target + "/sync-info.txt")
     if IMAGES.exists():
-        adb_run(adb, serial, "push", str(IMAGES), target + "/images")
+        adb_run(adb, serial, "push", str(IMAGES), target)
     adb_run(adb, serial, "shell", "monkey", "-p", PACKAGE, "1", check=False)
     print("העדכונים הועברו לטלפון.")
 
