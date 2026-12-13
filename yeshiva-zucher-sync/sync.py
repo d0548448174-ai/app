@@ -67,6 +67,11 @@ def image_urls(container, base):
             if url and url not in found and not url.startswith("data:"):
                 found.append(url)
 
+    for tag in container.find_all("a", href=True):
+        url = absolute_url(tag.get("href"), base)
+        if "your-objectstorage.com/chatfree-yeshiva-zucher/" in url.lower() and url not in found:
+            found.append(url)
+
     for tag in container.find_all(style=True):
         match = re.search(r"background-image\s*:\s*url\(['\"]?(.*?)['\"]?\)", tag.get("style", ""), re.I)
         if match:
@@ -164,10 +169,9 @@ def download_image(url):
         response = SESSION.get(url, timeout=45)
         response.raise_for_status()
         content_type = response.headers.get("Content-Type", "").split(";")[0].lower()
-        ext = mimetypes.guess_extension(content_type) if content_type.startswith("image/") else None
-        if not ext:
-            suffix = Path(url.split("?")[0]).suffix.lower()
-            ext = suffix if suffix in [".jpg", ".jpeg", ".png", ".webp", ".gif"] else ".jpg"
+        if not content_type.startswith("image/"):
+            return ""
+        ext = mimetypes.guess_extension(content_type)
         if ext == ".jpe":
             ext = ".jpg"
         if ext not in [".jpg", ".jpeg", ".png", ".webp", ".gif"]:
