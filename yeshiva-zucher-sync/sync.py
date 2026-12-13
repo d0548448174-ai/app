@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 SITE_URL = "https://yeshiva-zucher.chatfree.app/"
 UPDATE_FILE_NAME = "ישיבע זוכר עדכון.zip"
-DATE_RE = re.compile(r"\\b20\\d{2}-\\d{2}-\\d{2}\\b")
+DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
 MAX_POSTS = 1000
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
@@ -36,13 +36,13 @@ SESSION.headers.update(HEADERS)
 
 def clean_text(value):
     lines = []
-    for line in str(value or "").replace("\\xa0", " ").splitlines():
-        line = re.sub(r"\\s+", " ", line).strip()
+    for line in str(value or "").replace("\xa0", " ").splitlines():
+        line = re.sub(r"\s+", " ", line).strip()
         if not line or DATE_RE.fullmatch(line):
             continue
         if line not in lines:
             lines.append(line)
-    return "\\n".join(lines).strip()
+    return "\n".join(lines).strip()
 
 def absolute_url(value, base):
     if not value:
@@ -68,7 +68,7 @@ def image_urls(container, base):
                 found.append(url)
 
     for tag in container.find_all(style=True):
-        match = re.search(r"background-image\\s*:\\s*url\\(['\\"]?(.*?)['\\"]?\\)", tag.get("style", ""), re.I)
+        match = re.search(r"background-image\s*:\s*url\(['\"]?(.*?)['\"]?\)", tag.get("style", ""), re.I)
         if match:
             url = absolute_url(match.group(1), base)
             if url and url not in found:
@@ -88,7 +88,7 @@ def discover_cards(soup, page_url):
         for _ in range(9):
             if current is None:
                 break
-            raw = current.get_text("\\n", strip=True)
+            raw = current.get_text("\n", strip=True)
             text_value = clean_text(raw)
             dates = DATE_RE.findall(current.get_text(" ", strip=True))
             if len(dates) == 1 and len(text_value) >= 12:
@@ -182,7 +182,7 @@ def download_image(url):
         return ""
 
 def make_post_id(post):
-    raw = post["date"] + "\\n" + post["text"] + "\\n" + "|".join(post["image_urls"])
+    raw = post["date"] + "\n" + post["text"] + "\n" + "|".join(post["image_urls"])
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 def load_existing():
@@ -258,11 +258,11 @@ def create_update_file(payload, updated_at):
                 image_names.add(name)
 
     readme = (
-        "ישיבע זוכר — קובץ עדכון\\r\\n"
-        f"עודכן במחשב: {updated_at}\\r\\n\\r\\n"
-        "העתק את הקובץ הזה לטלפון באמצעות כבל USB רגיל.\\r\\n"
-        "באפליקציית ישיבע זוכר לחץ על 'ייבוא עדכון' ובחר את הקובץ הזה.\\r\\n"
-        "אין צורך להפעיל ניפוי שגיאות USB.\\r\\n"
+        "ישיבע זוכר — קובץ עדכון\r\n"
+        f"עודכן במחשב: {updated_at}\r\n\r\n"
+        "העתק את הקובץ הזה לטלפון באמצעות כבל USB רגיל.\r\n"
+        "באפליקציית ישיבע זוכר לחץ על 'ייבוא עדכון' ובחר את הקובץ הזה.\r\n"
+        "אין צורך להפעיל ניפוי שגיאות USB.\r\n"
     )
     with zipfile.ZipFile(staging, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         archive.write(POSTS_FILE, "posts.json")
@@ -288,7 +288,7 @@ def main():
     print("              ישיבע זוכר — יצירת קובץ עדכון")
     print("=" * 60)
     print("המחשב מוריד את הפרסומים והתמונות מהאתר ומכין קובץ ZIP מסודר.")
-    print("הטלפון אינו צריך חיבור לאינטרנט או ניפוי שגיאות USB.\\n")
+    print("הטלפון אינו צריך חיבור לאינטרנט או ניפוי שגיאות USB.\n")
     payload, updated_at = update_archive()
     output = create_update_file(payload, updated_at)
     print("")
