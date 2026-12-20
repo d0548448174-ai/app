@@ -39,9 +39,21 @@ jobs:
         working-directory: yeshiva-run
         run: npm run build
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Export standalone GLB character file
+        run: |
+          python -m pip install --disable-pip-version-check trimesh numpy
+          python yeshiva-run/tools/export_characters.py yeshiva-run/dist/characters.glb
+          test -s yeshiva-run/dist/characters.glb
+
       - name: Check built files
         run: |
           test -s yeshiva-run/dist/index.html
+          test -s yeshiva-run/dist/characters.glb
           find yeshiva-run/dist -maxdepth 2 -type f -print
           touch yeshiva-run/dist/.nojekyll
 
