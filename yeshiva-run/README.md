@@ -16,10 +16,12 @@ npm install
 npm run dev
 ```
 
-## פרסום
-GitHub Actions מפרסם את המשחק ל־GitHub Pages לאחר שינוי בתיקייה הזאת.
+## פרסום ב-GitHub Pages
+GitHub Actions בונה את המשחק ומעלה אותו לענף `gh-pages` בתוך התיקייה `yeshiva-run`.
 
-כתובת המשחק:
+בהפעלה הראשונה צריך להיכנס ל־Settings → Pages במאגר, לבחור **Deploy from a branch**, לבחור את הענף **gh-pages** ואת התיקייה **/(root)** ולשמור.
+
+לאחר ההפעלה, כתובת המשחק תהיה:
 https://d0548448174-ai.github.io/app/yeshiva-run/
 
 ## מקשים
