@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#101b33">
+  <meta name="description" content="ישיבה ראן — משחק ריצה תלת־ממדי עם דמויות חרדיות חביבות.">
+  <title>ישיבה ראן — משחק תלת־ממדי</title>
+  <script type="module" crossorigin src="/app/yeshiva-run/assets/index-DkeNSTIz.js"></script>
+  <link rel="stylesheet" crossorigin href="/app/yeshiva-run/assets/index-DVgg1Qdd.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">י</div>
+        <div><strong>ישיבה ראן</strong><small>המרוץ הגדול במסילה</small></div>
+      </div>
+      <div class="top-stats">
+        <div class="stat"><span>שיא</span><b id="bestTop">0</b></div>
+        <div class="stat coins-stat"><span>מטבעות</span><b id="coinsTop">0</b></div>
+        <button id="soundBtn" class="icon-btn" aria-label="הפעל או כבה צלילים">♫</button>
+      </div>
+    </header>
+
+    <section class="game-frame" id="gameFrame">
+      <div id="gameCanvas" class="game-canvas"></div>
+      <div class="hud" id="hud">
+        <div class="hud-pill"><span>ניקוד</span><b id="score">0</b></div>
+        <div class="hud-pill coin-pill"><span>מטבעות</span><b id="coins">0</b></div>
+        <button id="pauseBtn" class="pause-btn" aria-label="השהה משחק">Ⅱ</button>
+      </div>
+
+      <section class="screen menu-screen" id="menuScreen">
+        <div class="menu-panel">
+          <div class="eyebrow">משחק ריצה תלת־ממדי</div>
+          <h1>ישיבה <span>ראן</span></h1>
+          <p class="tagline">רוץ במסילה, חמוק מהרכבות ואסוף מטבעות!</p>
+          <div class="character-heading">
+            <strong>בחר את הדמות שלך</strong>
+            <span>5 דמויות תלת־ממדיות</span>
+          </div>
+          <div class="character-list" id="characterList"></div>
+          <div class="menu-actions">
+            <button id="startBtn" class="primary-btn">מתחילים לרוץ <span>←</span></button>
+            <button id="exportBtn" class="secondary-btn">הורדת 5 הדמויות כ־GLB</button>
+          </div>
+          <div class="help-line">מקלדת: ← → להחלפת מסילה · ↑ לקפיצה · ↓ להחלקה</div>
+        </div>
+      </section>
+
+      <section class="screen pause-screen hidden" id="pauseScreen">
+        <div class="result-panel">
+          <div class="result-icon">Ⅱ</div>
+          <h2>המשחק בהשהיה</h2>
+          <p>קח נשימה קטנה וחזור למסילה.</p>
+          <button id="resumeBtn" class="primary-btn">ממשיכים</button>
+          <button id="restartFromPause" class="secondary-btn">התחלה מחדש</button>
+        </div>
+      </section>
+
+      <section class="screen over-screen hidden" id="overScreen">
+        <div class="result-panel">
+          <div class="result-icon">★</div>
+          <h2>המרוץ הסתיים!</h2>
+          <p id="resultMessage">כל הכבוד על הריצה.</p>
+          <div class="result-stats">
+            <div><span>ניקוד</span><b id="finalScore">0</b></div>
+            <div><span>מטבעות</span><b id="finalCoins">0</b></div>
+            <div><span>שיא חדש</span><b id="finalBest">0</b></div>
+          </div>
+          <button id="againBtn" class="primary-btn">מנסים שוב</button>
+          <button id="menuBtn" class="secondary-btn">בחירת דמות</button>
+        </div>
+      </section>
+
+      <div class="touch-controls" id="touchControls">
+        <button data-action="left" aria-label="שמאלה">←</button>
+        <button data-action="jump" aria-label="קפיצה">↑</button>
+        <button data-action="slide" aria-label="החלקה">↓</button>
+        <button data-action="right" aria-label="ימינה">→</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>ריצה טובה מתחילה בצעד אחד</span>
+      <span>נבנה במיוחד לישיבה ראן</span>
+    </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
