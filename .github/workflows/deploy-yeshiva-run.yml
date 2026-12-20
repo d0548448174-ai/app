@@ -1,0 +1,69 @@
+name: Deploy Yeshiva Run 3D
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "yeshiva-run/**"
+      - ".github/workflows/deploy-yeshiva-run.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: yeshiva-run-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: yeshiva-run
+        run: npm install --no-audit --no-fund
+
+      - name: Validate JavaScript
+        working-directory: yeshiva-run
+        run: node --check src/main.js
+
+      - name: Build website
+        working-directory: yeshiva-run
+        run: npm run build
+
+      - name: Check built files
+        run: |
+          test -s yeshiva-run/dist/index.html
+          test -s yeshiva-run/dist/assets
+          echo "Yeshiva Run browser build is ready."
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: yeshiva-run/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
