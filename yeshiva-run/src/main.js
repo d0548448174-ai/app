@@ -285,6 +285,8 @@ function renderCharacterOptions() {
   });
 }
 renderCharacterOptions();
+$('hud').classList.add('hidden');
+$('touchControls').style.display = 'none';
 
 function addTrain(laneIndex, z) {
   const group = new THREE.Group();
