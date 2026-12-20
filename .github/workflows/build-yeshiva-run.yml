@@ -5,7 +5,6 @@ on:
   push:
     paths:
       - "ישיבה-ראן-מתוקן.zip"
-      - ".github/workflows/build-yeshiva-run.yml"
 
 permissions:
   contents: read
