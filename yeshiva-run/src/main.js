@@ -256,6 +256,7 @@ function setPlayerModel(index) {
   if (player) disposeGroup(player);
   player = makePerson(index);
   player.position.set(0, 0, 0);
+  player.scale.set(1, 1, 1);
   player.rotation.y = 0;
   scene.add(player);
 }
@@ -399,6 +400,7 @@ function startGame() {
   lane = 1;
   targetLane = 1;
   player.position.set(0, 0, 0);
+  player.scale.set(1, 1, 1);
   player.rotation.y = Math.PI;
   chaser.position.set(0.2, 0, 3.05);
   chaser.rotation.y = Math.PI;
