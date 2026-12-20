@@ -46,7 +46,7 @@ jobs:
 
       - name: Export standalone GLB character file
         run: |
-          python -m pip install --disable-pip-version-check trimesh numpy
+          python -m pip install --disable-pip-version-check trimesh numpy scipy
           python yeshiva-run/tools/export_characters.py yeshiva-run/dist/characters.glb
           test -s yeshiva-run/dist/characters.glb
 
