@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "yeshiva-run-source.zip"
+      - "ישיבה-ראן-מתוקן.zip"
 
 permissions:
   contents: read
@@ -27,28 +27,19 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
-      - name: Use Android SDK preinstalled on the GitHub runner
-        run: |
-          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
-          test -x /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
-          yes | sdkmanager --licenses >/dev/null
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK 36.1
+      - name: Install Android SDK packages
         run: |
           sdkmanager --install \
             "platforms;android-36" \
             "platforms;android-36-ext1" \
             "build-tools;36.0.0"
 
-      - name: Verify and extract uploaded source archive
+      - name: Extract patched project
         run: |
-          test -s yeshiva-run-source.zip
-          cp yeshiva-run-source.zip "$RUNNER_TEMP/yeshiva-run.zip"
-          unzip -t "$RUNNER_TEMP/yeshiva-run.zip"
-          unzip -q "$RUNNER_TEMP/yeshiva-run.zip" -d "$RUNNER_TEMP/yeshiva-run"
+          unzip -q "ישיבה-ראן-מתוקן.zip" -d "$RUNNER_TEMP/yeshiva-run"
           test -f "$RUNNER_TEMP/yeshiva-run/yeshiva_run_work/app/build.gradle.kts"
 
       - name: Build debug APK
@@ -57,18 +48,10 @@ jobs:
             -p "$RUNNER_TEMP/yeshiva-run/yeshiva_run_work" \
             :app:assembleDebug
 
-      - name: Prepare delivery files
-        run: |
-          mkdir -p "$RUNNER_TEMP/delivery"
-          cp "$RUNNER_TEMP/yeshiva-run/yeshiva_run_work/app/build/outputs/apk/debug/app-debug.apk" \
-             "$RUNNER_TEMP/delivery/yeshiva-run.apk"
-          cp "$RUNNER_TEMP/yeshiva-run.zip" \
-             "$RUNNER_TEMP/delivery/yeshiva-run-source.zip"
-
-      - name: Upload APK and source ZIP
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: yeshiva-run-build
-          path: ${{ runner.temp }}/delivery/*
+          name: yeshiva-run-apk
+          path: ${{ runner.temp }}/yeshiva-run/yeshiva_run_work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
