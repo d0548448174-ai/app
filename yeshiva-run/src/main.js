@@ -25,6 +25,7 @@ let best = Number(localStorage.getItem('yeshivaRunBest') || 0);
 let wallet = Number(localStorage.getItem('yeshivaRunWallet') || 300);
 const characterPrices = [0, 180, 320, 480, 650];
 let ownedCharacters = readSavedJson('yeshivaRunOwned', [0]);
+if (!ownedCharacters.includes(selectedCharacter)) selectedCharacter = 0;
 let upgrades = readSavedJson('yeshivaRunUpgrades', { magnet: 0, shield: 0, multiplier: 0 });
 let shieldCharges = 0;
 let missionClaims = readSavedJson('yeshivaRunMissionClaims', {});
@@ -49,6 +50,7 @@ const sleepers = [];
 const scenery = [];
 
 $('bestTop').textContent = best;
+$('coinsTop').textContent = wallet.toLocaleString('he-IL');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x91c7e8);
@@ -627,6 +629,7 @@ function endGame() {
   $('resultMessage').textContent = finalScore > previousBest ? 'שיא חדש! כל הכבוד, רצת נהדר.' : 'כל הכבוד! אפשר לנסות שוב ולשבור את השיא.';
   $('overScreen').classList.remove('hidden');
   $('bestTop').textContent = best.toLocaleString('he-IL');
+  $('coinsTop').textContent = wallet.toLocaleString('he-IL');
   playTone(180, 0.22, 'triangle');
 }
 function changeLane(direction) {
