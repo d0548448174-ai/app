@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const js = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const requiredIds = ['gameCanvas','menuScreen','startBtn','shopBtn','missionsBtn','settingsBtn','modalScreen','modalTitle','modalBody','closeModalBtn','pauseBtn','againBtn','touchControls','toast','exportBtn'];
+for (const id of requiredIds) assert.ok(html.includes('id="' + id + '"'), 'Missing UI element: ' + id);
+for (const feature of ['THREE.WebGLRenderer','function buildWorld()','function openStore()','function openMissions()','function addCart(','function addBin(','localStorage.setItem']) assert.ok(js.includes(feature), 'Missing game feature: ' + feature);
+assert.equal(pkg.dependencies.three, '0.161.0');
+assert.equal(pkg.dependencies['@capacitor/android'], '6.2.0');
+assert.ok(html.includes('dir="rtl"') && html.includes('viewport-fit=cover'));
+console.log('Yeshiva Run smoke test passed: Hebrew mobile UI, Three.js city runner, store, missions and Capacitor Android configuration.');
