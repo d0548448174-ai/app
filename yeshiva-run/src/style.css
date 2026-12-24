@@ -89,3 +89,71 @@ h1 span{color:#f7c76a}
  .pause-btn{width:35px;height:35px}
 }
 @media(max-height:720px) and (min-width:701px){.game-frame{min-height:520px;height:76vh}.menu-panel{padding:16px 20px}.character-list .mini-person{height:44px}}
+
+
+/* Yeshiva Run: store, missions and Android portrait refinements */
+.story-line{display:flex;align-items:center;gap:10px;text-align:right;padding:10px 12px;margin:0 0 16px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff09}
+.story-line>span{font-size:25px}.story-line b,.story-line small{display:block}.story-line b{font-size:12px}.story-line small{font-size:10px;color:#aebed5;margin-top:3px}
+.menu-actions{grid-template-columns:1fr 1fr}.menu-actions #startBtn{grid-column:1/-1}
+.export-btn{margin-top:8px;background:transparent;border:0;color:#879bb8;font-size:10px;text-decoration:underline;padding:5px}
+.modal-screen{z-index:12;background:#071326dd;backdrop-filter:blur(7px)}
+.modal-panel{width:min(600px,100%);max-height:calc(100% - 14px);overflow:hidden;display:flex;flex-direction:column;padding:20px;border-radius:22px;border:1px solid #ffffff35;background:linear-gradient(150deg,#192d4b,#0b172d);box-shadow:0 24px 80px #0009;text-align:right}
+.modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #ffffff20}
+.modal-header h2{margin:0;font-size:25px}.modal-close{width:38px;height:38px;border-radius:12px;background:#ffffff12;color:white;border:1px solid #ffffff24;font-size:18px}
+.modal-body{overflow:auto;padding:13px 2px 3px;overscroll-behavior:contain}
+.modal-body h3{font-size:15px;margin:17px 0 9px;color:#f6d58f}
+.wallet-line{padding:9px 12px;border-radius:12px;background:#f2c66a16;color:#f6d58f;font-size:13px;margin-bottom:10px}.wallet-line b{font-variant-numeric:tabular-nums}
+.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.store-card{min-width:0;padding:10px 7px;border-radius:14px;background:#ffffff0c;border:1px solid #ffffff1b;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.store-avatar{height:62px;width:100%;display:grid;place-items:center;background:linear-gradient(150deg,#29415d,#152841);border-radius:10px}
+.store-card>b{font-size:12px}.store-card>small{font-size:10px;color:#aabbd2;min-height:14px}
+.store-buy{border:1px solid #f2c66a60;background:#f2c66a1a;color:#ffe2a0;border-radius:9px;padding:8px 9px;font-size:11px;font-weight:800;width:100%;margin-top:5px}
+.store-buy:disabled{opacity:.45;border-color:#ffffff20;background:#ffffff0b;color:#aab4c5}
+.upgrade-list,.mission-list{display:grid;gap:8px}
+.upgrade-card,.mission-card,.settings-row{display:flex;align-items:center;gap:11px;padding:11px;border-radius:13px;background:#ffffff0b;border:1px solid #ffffff19}
+.upgrade-card>div,.mission-card>div:first-child,.settings-row>div{flex:1;min-width:0}
+.upgrade-card b,.upgrade-card small,.mission-card b,.mission-card small,.settings-row b,.settings-row small{display:block}
+.upgrade-card b,.mission-card b,.settings-row b{font-size:12px}.upgrade-card small,.mission-card small,.settings-row small{font-size:10px;color:#aabbd2;margin-top:3px}
+.upgrade-icon{font-size:25px}.upgrade-card .store-buy,.mission-card .store-buy,.settings-row .store-buy{width:auto;min-width:105px}
+.progress-track{height:7px;background:#ffffff18;border-radius:99px;overflow:hidden;margin-top:8px}.progress-track i{height:100%;display:block;background:linear-gradient(90deg,#dca94f,#ffe4a1);border-radius:99px}
+.modal-hint{font-size:11px;color:#b6c4d9;margin:0 0 12px}
+.settings-row{justify-content:space-between;margin-bottom:9px}.settings-row>span{font-size:12px;color:#d9e3f2}
+@media(max-width:700px){
+  body{padding:6px}
+  .app{min-height:0}
+  .topbar{height:52px;padding-bottom:5px}
+  .brand-mark{width:34px;height:34px}
+  .brand strong{font-size:15px}
+  .brand small{font-size:9px}
+  .game-frame{height:calc(100dvh - 105px);min-height:440px;border-radius:16px}
+  .menu-panel{max-height:calc(100% - 10px);padding:13px 11px;border-radius:16px}
+  .eyebrow{font-size:9px;padding:4px 9px}
+  h1{font-size:38px;margin-top:5px}
+  .tagline{font-size:11px;margin:5px 0 10px}
+  .story-line{padding:7px 9px;margin-bottom:10px}
+  .character-heading{margin-bottom:6px}
+  .character-list{gap:3px}
+  .char-option{padding:5px 2px;border-radius:9px}
+  .char-option .mini-person{height:37px}
+  .char-option b{font-size:8px}
+  .char-option small{font-size:7px}
+  .menu-actions{gap:6px;margin-top:10px}
+  .menu-actions .primary-btn{padding:11px 8px;font-size:14px}
+  .menu-actions .secondary-btn{padding:9px 5px;font-size:10px}
+  .help-line{font-size:9px;margin-top:6px}
+  .export-btn{margin-top:4px}
+  .footer{font-size:8px;padding:7px 2px}
+  .touch-controls{bottom:max(12px,env(safe-area-inset-bottom));gap:9px}
+  .touch-controls button{width:48px;height:48px;border-radius:14px}
+  .modal-panel{padding:14px;border-radius:17px}
+  .modal-header h2{font-size:21px}
+  .store-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .store-card{padding:8px 6px}
+  .store-buy{padding:7px 5px;font-size:10px}
+}
+@media(max-height:660px) and (max-width:700px){
+  .game-frame{min-height:390px}
+  .menu-panel{padding:9px}
+  .story-line{display:none}
+  .character-list .mini-person{height:30px}
+}
