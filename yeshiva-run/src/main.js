@@ -39,6 +39,9 @@ let slideTime = 0;
 let lane = 1;
 let targetLane = 1;
 let soundEnabled = false;
+let musicEnabled = false;
+let musicTimer = null;
+let musicStep = 0;
 let audioContext = null;
 let toastTimer = null;
 let lastHudUpdate = 0;
@@ -463,6 +466,7 @@ function playTone(frequency = 660, duration = 0.08, type = 'sine') {
   if (!soundEnabled) return;
   try {
     audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume();
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = type;
@@ -474,6 +478,34 @@ function playTone(frequency = 660, duration = 0.08, type = 'sine') {
     oscillator.start();
     oscillator.stop(audioContext.currentTime + duration);
   } catch (e) { /* audio is optional */ }
+}
+function playMusicNote() {
+  if (!musicEnabled || document.hidden) return;
+  try {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 587.33, 659.25, 783.99];
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.value = melody[musicStep++ % melody.length];
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.linearRampToValueAtTime(0.018, audioContext.currentTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.24);
+    oscillator.connect(gain); gain.connect(audioContext.destination);
+    oscillator.start(); oscillator.stop(audioContext.currentTime + 0.25);
+  } catch (e) { /* music is optional */ }
+}
+function startMusic() {
+  musicEnabled = true;
+  if (musicTimer) return;
+  playMusicNote();
+  musicTimer = window.setInterval(playMusicNote, 285);
+}
+function stopMusic() {
+  musicEnabled = false;
+  if (musicTimer) window.clearInterval(musicTimer);
+  musicTimer = null;
 }
 function toast(message) {
   const el = $('toast');
@@ -567,12 +599,16 @@ function openMissions() {
   }));
 }
 function openSettings() {
-  showModal('הגדרות', '<div class="settings-row"><div><b>צלילים</b><small>צלילי קפיצה, איסוף ומעבר נתיב</small></div><button class="store-buy" id="modalSoundToggle">' + (soundEnabled ? 'כבוי' : 'מופעל') + '</button></div><div class="settings-row"><div><b>ביצועים</b><small>המשחק מתאים את איכות התצוגה למכשיר</small></div><span>אוטומטי</span></div>');
+  showModal('הגדרות', '<div class="settings-row"><div><b>אפקטים קוליים</b><small>צעדים, קפיצה, מטבעות והודעות</small></div><button class="store-buy" id="modalSoundToggle">' + (soundEnabled ? 'מופעל' : 'כבוי') + '</button></div><div class="settings-row"><div><b>מוזיקת רקע</b><small>נעימה מקורית ועדינה שנוצרת במכשיר</small></div><button class="store-buy" id="modalMusicToggle">' + (musicEnabled ? 'מופעל' : 'כבוי') + '</button></div><div class="settings-row"><div><b>תצוגה</b><small>איכות מותאמת לביצועי המכשיר</small></div><span>אוטומטי</span></div>');
   $('modalSoundToggle').addEventListener('click', () => {
     soundEnabled = !soundEnabled;
     $('soundBtn').textContent = soundEnabled ? '♫' : '♪';
     $('modalSoundToggle').textContent = soundEnabled ? 'מופעל' : 'כבוי';
     if (soundEnabled) playTone(650, 0.08);
+  });
+  $('modalMusicToggle').addEventListener('click', () => {
+    if (musicEnabled) stopMusic(); else startMusic();
+    $('modalMusicToggle').textContent = musicEnabled ? 'מופעל' : 'כבוי';
   });
 }
 
