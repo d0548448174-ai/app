@@ -64,11 +64,15 @@ jobs:
           import re
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text()
-          text = re.sub(r'<application', '<application android:label="ישיבה ראן" android:usesCleartextTraffic="false"', text, count=1)
+          text = re.sub(r'android:label="[^"]+"', 'android:label="ישיבה ראן"', text, count=1)
+          if 'android:label=' not in text:
+              text = re.sub(r'<application', '<application android:label="ישיבה ראן"', text, count=1)
           text = re.sub(r'android:icon="@[^"]+"', 'android:icon="@drawable/yeshiva_run_icon"', text)
           text = re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@drawable/yeshiva_run_icon"', text)
           text = re.sub(r'<activity([^>]*)', lambda m: '<activity' + (m.group(1) if 'android:screenOrientation=' in m.group(1) else m.group(1) + ' android:screenOrientation="portrait"'), text, count=1)
           manifest.write_text(text)
+          import xml.etree.ElementTree as ET
+          ET.parse(manifest)
           strings = Path("android/app/src/main/res/values/strings.xml")
           if strings.exists():
               s = strings.read_text()
