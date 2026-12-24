@@ -13,11 +13,23 @@ const laneX = [-2.35, 0, 2.35];
 const host = document.getElementById('gameCanvas');
 const frame = document.getElementById('gameFrame');
 const $ = (id) => document.getElementById(id);
-let selectedCharacter = 0;
+function readSavedJson(key, fallback) {
+  try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value ?? fallback; }
+  catch { return fallback; }
+}
+let selectedCharacter = Math.max(0, Math.min(4, Number(localStorage.getItem('yeshivaRunCharacter') || 0)));
 let gameState = 'menu';
 let score = 0;
 let coins = 0;
 let best = Number(localStorage.getItem('yeshivaRunBest') || 0);
+let wallet = Number(localStorage.getItem('yeshivaRunWallet') || 300);
+const characterPrices = [0, 180, 320, 480, 650];
+let ownedCharacters = readSavedJson('yeshivaRunOwned', [0]);
+if (!ownedCharacters.includes(selectedCharacter)) selectedCharacter = 0;
+let upgrades = readSavedJson('yeshivaRunUpgrades', { magnet: 0, shield: 0, multiplier: 0 });
+let shieldCharges = 0;
+let missionClaims = readSavedJson('yeshivaRunMissionClaims', {});
+let dodges = 0;
 let elapsed = 0;
 let gameSpeed = 14;
 let spawnTimer = 0;
@@ -27,6 +39,9 @@ let slideTime = 0;
 let lane = 1;
 let targetLane = 1;
 let soundEnabled = false;
+let musicEnabled = false;
+let musicTimer = null;
+let musicStep = 0;
 let audioContext = null;
 let toastTimer = null;
 let lastHudUpdate = 0;
@@ -38,6 +53,7 @@ const sleepers = [];
 const scenery = [];
 
 $('bestTop').textContent = best;
+$('coinsTop').textContent = wallet.toLocaleString('he-IL');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x91c7e8);
@@ -202,41 +218,106 @@ function createCoin() {
   return group;
 }
 
+function makeTextSign(parent, x, y, z, width, height, text, background = '#173b55') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = background; ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = '#fff3d4'; ctx.font = 'bold 54px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 66);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height),
+    new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
+  mesh.position.set(x, y, z); parent.add(mesh);
+  return mesh;
+}
 function buildWorld() {
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(12, 0.35, 150), material(0x626e75));
-  ground.position.set(0, -0.27, -43);
-  scene.add(ground);
-  const path = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.08, 150), material(0x8b8e87));
-  path.position.set(0, -0.055, -43);
-  scene.add(path);
-
-  // Three parallel railway lanes.
-  for (const x of laneX) {
-    for (const dx of [-0.56, 0.56]) {
-      makeBox(scene, x + dx, 0.08, -43, 0.11, 0.14, 150, 0x8e969a, { roughness: 0.36, metalness: 0.75 });
+  // A city street rather than railway tracks: asphalt, sidewalks and dashed lane dividers.
+  makeBox(scene, 0, -0.27, -43, 18, 0.35, 150, 0x58616a);
+  makeBox(scene, 0, -0.055, -43, 11.2, 0.08, 150, 0x353c43);
+  for (const side of [-1, 1]) {
+    makeBox(scene, side * 6.35, 0.02, -43, 1.55, 0.22, 150, 0xb9b4a8);
+    makeBox(scene, side * 7.25, 0.02, -43, 0.2, 0.2, 150, 0x8a8984);
+  }
+  for (let i = 0; i < 29; i++) {
+    for (const x of [-1.175, 1.175]) {
+      const mark = makeBox(scene, x, 0.012, 7 - i * 3.9, 0.075, 0.018, 1.65, 0xe7dfc7, { cast: false });
+      sleepers.push(mark);
     }
   }
-  for (let i = 0; i < 34; i++) {
-    const tie = makeBox(scene, 0, 0.015, 5 - i * 3.35, 8.3, 0.11, 0.42, i % 2 ? 0x554b43 : 0x64564b);
-    sleepers.push(tie);
-  }
 
-  // Distant platform edges and lights.
-  makeBox(scene, -4.65, 0.22, -43, 0.18, 0.45, 150, 0xc4ad80);
-  makeBox(scene, 4.65, 0.22, -43, 0.18, 0.45, 150, 0xc4ad80);
-  for (let i = 0; i < 9; i++) {
+  const shopNames = ['מכולת', 'מאפייה', 'ספרים', 'חנות בגדים', 'ישיבה', 'כלי בית', 'פיצוחים', 'ירקות'];
+  const wallColors = [0xc6b79e, 0xd6c5ab, 0xb8c8c4, 0xd1b7a7, 0xc1c7d2, 0xd2c9ae];
+  const signColors = ['#234e68', '#8c4b32', '#31583f', '#51436c'];
+  for (let i = 0; i < 10; i++) {
     for (const side of [-1, 1]) {
-      const z = -8 - i * 12;
       const group = new THREE.Group();
-      group.position.set(side * (5.5 + (i % 2) * 0.4), 0, z);
-      makeBox(group, 0, 1.7, 0, 1.1, 3.4 + (i % 3) * 0.7, 1.4, i % 2 ? 0xb5c6cd : 0xc8d4d6);
-      makeBox(group, 0, 3.55, 0, 1.18, 0.18, 1.46, 0x596d7b);
-      for (let w = 0; w < 2; w++) makeBox(group, (w - 0.5) * 0.42, 2.1, 0.72, 0.25, 0.55, 0.04, 0x527a96);
+      group.position.set(side * 8.25, 0, -9 - i * 12);
+      const palette = i % wallColors.length;
+      makeBox(group, 0, 3.05, 0, 4.7, 6.1, 5.2, wallColors[palette]);
+      makeBox(group, 0, 6.18, 0, 4.95, 0.22, 5.45, 0x77736c);
+      // upper-floor windows
+      for (let floor = 0; floor < 2; floor++) {
+        for (let col = 0; col < 3; col++) {
+          const wx = -1.45 + col * 1.45;
+          makeBox(group, wx, 4.55 - floor * 1.25, 2.63, 0.72, 0.78, 0.055, 0x6f91a1);
+          makeBox(group, wx, 4.55 - floor * 1.25, 2.67, 0.055, 0.86, 0.035, 0xe5dfd2);
+          makeBox(group, wx, 4.55 - floor * 1.25, 2.67, 0.78, 0.055, 0.035, 0xe5dfd2);
+        }
+      }
+      // shop front, display windows and Hebrew sign
+      const label = shopNames[(i + (side === 1 ? 2 : 0)) % shopNames.length];
+      makeBox(group, 0, 1.42, 2.66, 4.55, 2.75, 0.12, 0x4b514e);
+      makeBox(group, 0, 1.38, 2.75, 4.22, 2.36, 0x7e9eaa);
+      makeBox(group, 0, 2.73, 2.82, 4.55, 0.5, 0x344453);
+      makeTextSign(group, 0, 2.74, 2.9, 3.65, 0.37, label, signColors[(i + (side === 1 ? 1 : 0)) % signColors.length]);
+      makeBox(group, 0, 0.18, 2.9, 4.55, 0.22, 0x4f4137);
+      for (const x of [-1.35, 1.35]) makeBox(group, x, 1.35, 2.91, 0.055, 2.2, 0xe9ddc9);
+      // streetlight, bench and public bin on the pavement edge
+      const streetSide = -side * 2.45;
+      makeCylinder(group, streetSide, 1.85, 0.3, 0.055, 0.075, 3.7, 0x303a42, 10);
+      makeBox(group, streetSide + side * 0.25, 3.62, 0.3, 0.58, 0.08, 0.1, 0xd8c58d);
+      makeSphere(group, streetSide + side * 0.25, 3.52, 0.3, 0.16, 0.12, 0.16, 0xffe6a2, 10);
+      makeBox(group, -side * 2.8, 0.48, 1.0, 1.05, 0.12, 0.34, 0x76543c);
+      makeBox(group, -side * 2.8, 0.77, 0.86, 0.1, 0.65, 0.1, 0x51483d);
+      makeBox(group, -side * 2.8, 0.77, 1.14, 0.1, 0.65, 0.1, 0x51483d);
+      makeCylinder(group, -side * 2.9, 0.52, -1.1, 0.35, 0.32, 0.75, 0x3d5960, 12);
+      if (i % 2 === 0) {
+        const passerby = makePerson((i + (side === 1 ? 1 : 0)) % 5);
+        passerby.scale.setScalar(0.48);
+        passerby.position.set(-side * 2.1, 0, 2.0);
+        group.add(passerby);
+      }
+      // Opening street: a small peaceful demonstration with a Hebrew banner and bystanders.
+      if (i < 2) {
+        makeBox(group, -side * 2.2, 2.0, 1.95, 2.55, 0.68, 0.1, 0x704039);
+        makeTextSign(group, -side * 2.2, 2.0, 2.02, 2.35, 0.48, 'הפגנה', '#704039');
+        const onlooker = makePerson(i === 0 ? 3 : 1);
+        onlooker.scale.setScalar(0.46);
+        onlooker.position.set(-side * 1.75, 0, 3.45);
+        group.add(onlooker);
+      }
+      // Trees and a covered bus stop add variety to the neighbourhood.
+      if (i % 3 === 1) {
+        makeCylinder(group, -side * 3.0, 0.92, -1.5, 0.12, 0.17, 1.85, 0x75533a, 9);
+        makeSphere(group, -side * 3.0, 2.05, -1.5, 0.75, 0.9, 0.72, 0x47734e, 12);
+      }
+      if (i === 4) {
+        makeBox(group, -side * 2.6, 1.35, -0.6, 2.0, 0.08, 1.5, 0x4a5a63);
+        makeBox(group, -side * 2.6, 0.95, -1.25, 0.08, 1.9, 0.08, 0x53616a);
+        makeBox(group, -side * 2.6, 0.95, 0.05, 0.08, 1.9, 0.08, 0x53616a);
+        makeTextSign(group, -side * 2.6, 1.85, -1.2, 1.5, 0.34, 'תחנה', '#315268');
+      }
+      if (i === 7) {
+        makeTextSign(group, 0, 5.65, 2.73, 3.2, 0.42, 'בית מדרש', '#244b3b');
+      }
       scene.add(group);
       scenery.push(group);
     }
   }
 }
+
 
 buildWorld();
 
@@ -272,13 +353,17 @@ function renderCharacterOptions() {
   list.innerHTML = names.map((item, index) => {
     const beard = [1, 3, 4].includes(index) ? '<i class="beard"></i>' : '';
     const hat = index === 2 ? '' : '<i class="hat"></i>';
+    const owned = ownedCharacters.includes(index);
     return '<button class="char-option ' + (index === selectedCharacter ? 'active' : '') + '" data-character="' + index + '">' +
       '<span class="mini-person">' + hat + '<i class="head"></i><i class="body"></i>' + beard + '</span>' +
-      '<b>' + item.name + '</b><small>' + item.detail + '</small></button>';
+      '<b>' + item.name + '</b><small>' + (owned ? item.detail : '🔒 ' + characterPrices[index] + ' מטבעות') + '</small></button>';
   }).join('');
   list.querySelectorAll('[data-character]').forEach((button) => {
     button.addEventListener('click', () => {
-      selectedCharacter = Number(button.dataset.character);
+      const index = Number(button.dataset.character);
+      if (!ownedCharacters.includes(index)) { openStore(); return; }
+      selectedCharacter = index;
+      localStorage.setItem('yeshivaRunCharacter', String(index));
       renderCharacterOptions();
       setPlayerModel(selectedCharacter);
       toast('נבחרה הדמות: ' + names[selectedCharacter].name);
@@ -290,22 +375,44 @@ $('hud').classList.add('hidden');
 $('touchControls').style.display = 'none';
 
 function addTrain(laneIndex, z) {
+  // A parked delivery van blocks one lane; it is an original city obstacle.
   const group = new THREE.Group();
-  const blue = material(0x24658b, 0.55, 0.25);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.82, 2.45, 3.55), blue);
-  body.position.y = 1.24;
-  group.add(body);
-  makeBox(group, 0, 2.48, -0.05, 1.84, 0.13, 3.5, 0x183d59);
-  for (let row = 0; row < 2; row++) {
-    for (let col = 0; col < 3; col++) {
-      makeBox(group, -0.61 + col * 0.61, 1.72 - row * 0.72, 1.79, 0.42, 0.39, 0.035, 0x9fcedb);
+  makeBox(group, 0, 1.0, 0, 1.9, 1.85, 3.25, 0x2c7293);
+  makeBox(group, 0, 1.72, -0.18, 1.82, 0.72, 1.6, 0x367f9b);
+  makeBox(group, 0, 1.72, 0.66, 1.5, 0.56, 0.06, 0x9dc5ce);
+  for (const x of [-0.63, 0.63]) makeBox(group, x, 1.7, 0.7, 0.045, 0.6, 0.07, 0xe7e0d0);
+  for (const x of [-0.66, 0.66]) {
+    for (const zWheel of [-1.05, 1.05]) {
+      const wheel = makeCylinder(group, x, 0.42, zWheel, 0.34, 0.34, 0.18, 0x1d252b, 14);
+      wheel.rotation.z = Math.PI / 2;
     }
   }
-  makeBox(group, 0, 0.26, 1.82, 0.4, 0.28, 0.06, 0xf3c96d);
-  for (const side of [-1, 1]) makeBox(group, side * 0.82, 0.13, 0, 0.12, 0.12, 3.4, 0x1b2c39);
+  makeBox(group, -0.58, 0.78, 1.64, 0.28, 0.16, 0.05, 0xffe9a8);
+  makeBox(group, 0.58, 0.78, 1.64, 0.28, 0.16, 0.05, 0xffe9a8);
   group.position.set(laneX[laneIndex], 0, z);
   scene.add(group);
   obstacles.push({ group, lane: laneIndex, type: 'train', hit: false });
+}
+function addCart(laneIndex, z) {
+  const group = new THREE.Group();
+  makeBox(group, 0, 0.72, 0, 1.35, 1.25, 1.15, 0x9a704c);
+  makeBox(group, 0, 1.38, 0, 1.42, 0.12, 1.2, 0x574536);
+  for (const x of [-0.54, 0.54]) {
+    const wheel = makeCylinder(group, x, 0.22, 0.4, 0.2, 0.2, 0.12, 0x282b2e, 12);
+    wheel.rotation.z = Math.PI / 2;
+  }
+  group.position.set(laneX[laneIndex], 0, z);
+  scene.add(group);
+  obstacles.push({ group, lane: laneIndex, type: 'barrier', hit: false });
+}
+function addBin(laneIndex, z) {
+  const group = new THREE.Group();
+  makeCylinder(group, 0, 0.62, 0, 0.48, 0.42, 1.22, 0x355d60, 12);
+  makeCylinder(group, 0, 1.26, 0, 0.5, 0.5, 0.12, 0x252f35, 12);
+  makeBox(group, 0, 0.86, 0.45, 0.32, 0.11, 0.04, 0xd4d7ce);
+  group.position.set(laneX[laneIndex], 0, z);
+  scene.add(group);
+  obstacles.push({ group, lane: laneIndex, type: 'barrier', hit: false });
 }
 function addBarrier(laneIndex, z) {
   const group = new THREE.Group();
@@ -337,18 +444,16 @@ function addCoins(laneIndex, z, count = 5, height = 1.3) {
 function spawnWave() {
   const blockedLane = Math.floor(Math.random() * 3);
   const kind = Math.random();
-  if (kind < 0.55) addTrain(blockedLane, -66);
-  else if (kind < 0.78) addBarrier(blockedLane, -66);
-  else addOverhead(blockedLane, -66);
+  if (kind < 0.28) addTrain(blockedLane, -66);
+  else if (kind < 0.48) addBarrier(blockedLane, -66);
+  else if (kind < 0.66) addOverhead(blockedLane, -66);
+  else if (kind < 0.82) addCart(blockedLane, -66);
+  else addBin(blockedLane, -66);
 
   let coinLane = (blockedLane + 1 + Math.floor(Math.random() * 2)) % 3;
-  if (Math.random() < 0.35) coinLane = blockedLane;
-  addCoins(coinLane, -60, 5, Math.random() < 0.22 ? 2.05 : 1.3);
-
-  if (Math.random() < 0.25) {
-    const otherLane = (blockedLane + 2) % 3;
-    addCoins(otherLane, -76, 3, 1.05);
-  }
+  if (Math.random() < 0.28) coinLane = blockedLane;
+  addCoins(coinLane, -60, 5, Math.random() < 0.25 ? 2.05 : 1.3);
+  if (Math.random() < 0.32) addCoins((blockedLane + 2) % 3, -76, 3, 1.05);
 }
 
 function clearDynamicObjects() {
@@ -361,6 +466,7 @@ function playTone(frequency = 660, duration = 0.08, type = 'sine') {
   if (!soundEnabled) return;
   try {
     audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume();
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = type;
@@ -373,6 +479,34 @@ function playTone(frequency = 660, duration = 0.08, type = 'sine') {
     oscillator.stop(audioContext.currentTime + duration);
   } catch (e) { /* audio is optional */ }
 }
+function playMusicNote() {
+  if (!musicEnabled || document.hidden) return;
+  try {
+    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 587.33, 659.25, 783.99];
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.value = melody[musicStep++ % melody.length];
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.linearRampToValueAtTime(0.018, audioContext.currentTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.24);
+    oscillator.connect(gain); gain.connect(audioContext.destination);
+    oscillator.start(); oscillator.stop(audioContext.currentTime + 0.25);
+  } catch (e) { /* music is optional */ }
+}
+function startMusic() {
+  musicEnabled = true;
+  if (musicTimer) return;
+  playMusicNote();
+  musicTimer = window.setInterval(playMusicNote, 285);
+}
+function stopMusic() {
+  musicEnabled = false;
+  if (musicTimer) window.clearInterval(musicTimer);
+  musicTimer = null;
+}
 function toast(message) {
   const el = $('toast');
   el.textContent = message;
@@ -380,21 +514,123 @@ function toast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
 }
+
+function saveProfile() {
+  localStorage.setItem('yeshivaRunWallet', String(wallet));
+  localStorage.setItem('yeshivaRunOwned', JSON.stringify(ownedCharacters));
+  localStorage.setItem('yeshivaRunUpgrades', JSON.stringify(upgrades));
+  localStorage.setItem('yeshivaRunMissionClaims', JSON.stringify(missionClaims));
+}
+function showModal(title, html) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modalScreen').classList.remove('hidden');
+}
+function closeModal() { $('modalScreen').classList.add('hidden'); }
+function openStore() {
+  const characters = names.map((item, index) => {
+    const owned = ownedCharacters.includes(index);
+    const active = selectedCharacter === index;
+    return '<article class="store-card"><div class="store-avatar"><span class="mini-person"><i class="hat"></i><i class="head"></i><i class="body"></i></span></div>' +
+      '<b>' + item.name + '</b><small>' + item.detail + '</small><button class="store-buy" data-buy-character="' + index + '">' +
+      (active ? 'נבחרה' : owned ? 'בחר דמות' : 'רכישה · ' + characterPrices[index] + ' 🪙') + '</button></article>';
+  }).join('');
+  const upgradeData = [
+    ['magnet', 'מגנט מטבעות', 'מגדיל את טווח איסוף המטבעות', '🧲'],
+    ['shield', 'מגן חד־פעמי', 'מציל מפגיעה אחת בכל מרוץ', '🛡️'],
+    ['multiplier', 'מכפיל ניקוד', 'מגדיל את הניקוד בזמן הריצה', '⭐']
+  ];
+  const upgradesHtml = upgradeData.map(([key, title, desc, icon]) => {
+    const level = Number(upgrades[key] || 0);
+    const cost = 140 + level * 160;
+    return '<article class="upgrade-card"><span class="upgrade-icon">' + icon + '</span><div><b>' + title + '</b><small>' + desc + '</small><small>רמה ' + level + '</small></div>' +
+      '<button class="store-buy" data-buy-upgrade="' + key + '">שדרוג · ' + cost + ' 🪙</button></article>';
+  }).join('');
+  showModal('החנות', '<div class="wallet-line">הארנק שלך: <b>' + wallet.toLocaleString('he-IL') + ' 🪙</b></div><h3>דמויות</h3><div class="store-grid">' + characters + '</div><h3>שדרוגים</h3><div class="upgrade-list">' + upgradesHtml + '</div>');
+  $('modalBody').querySelectorAll('[data-buy-character]').forEach(button => button.addEventListener('click', () => {
+    const index = Number(button.dataset.buyCharacter);
+    if (ownedCharacters.includes(index)) {
+      selectedCharacter = index;
+    } else if (wallet >= characterPrices[index]) {
+      wallet -= characterPrices[index];
+      ownedCharacters.push(index);
+      selectedCharacter = index;
+      toast('הדמות נרכשה בהצלחה!');
+    } else {
+      toast('אין מספיק מטבעות בארנק');
+      return;
+    }
+    localStorage.setItem('yeshivaRunCharacter', String(selectedCharacter));
+    saveProfile(); setPlayerModel(selectedCharacter); renderCharacterOptions(); openStore();
+  }));
+  $('modalBody').querySelectorAll('[data-buy-upgrade]').forEach(button => button.addEventListener('click', () => {
+    const key = button.dataset.buyUpgrade;
+    const level = Number(upgrades[key] || 0);
+    const cost = 140 + level * 160;
+    if (wallet < cost) { toast('אין מספיק מטבעות בארנק'); return; }
+    wallet -= cost;
+    upgrades[key] = level + 1;
+    saveProfile(); updateHud(); openStore();
+    toast('השדרוג שופר!');
+  }));
+}
+function openMissions() {
+  const missions = [
+    { id: 'coins', title: 'אסוף 10 מטבעות במרוץ', value: coins, target: 10, reward: 55 },
+    { id: 'score', title: 'הגע לניקוד של 500', value: Math.floor(score), target: 500, reward: 75 },
+    { id: 'time', title: 'הישאר במרוץ 30 שניות', value: Math.floor(elapsed), target: 30, reward: 90 }
+  ];
+  const cards = missions.map(m => {
+    const done = m.value >= m.target;
+    const claimed = missionClaims[m.id] === new Date().toISOString().slice(0, 10);
+    const pct = Math.min(100, Math.round(m.value / m.target * 100));
+    return '<article class="mission-card"><div><b>' + m.title + '</b><small>' + Math.min(m.value, m.target) + ' / ' + m.target + '</small></div>' +
+      '<div class="progress-track"><i style="width:' + pct + '%"></i></div><button class="store-buy" data-claim-mission="' + m.id + '" ' + (!done || claimed ? 'disabled' : '') + '>' +
+      (claimed ? 'נאסף' : done ? 'קבל ' + m.reward + ' 🪙' : 'בתהליך') + '</button></article>';
+  }).join('');
+  showModal('משימות ואתגרים', '<p class="modal-hint">השלם את האתגרים במהלך המרוץ וקבל מטבעות לחנות.</p><div class="mission-list">' + cards + '</div>');
+  $('modalBody').querySelectorAll('[data-claim-mission]').forEach(button => button.addEventListener('click', () => {
+    const id = button.dataset.claimMission;
+    const mission = missions.find(m => m.id === id);
+    if (!mission || mission.value < mission.target || missionClaims[id] === new Date().toISOString().slice(0, 10)) return;
+    wallet += mission.reward;
+    missionClaims[id] = new Date().toISOString().slice(0, 10);
+    saveProfile(); updateHud(); openMissions(); toast('קיבלת ' + mission.reward + ' מטבעות!');
+  }));
+}
+function openSettings() {
+  showModal('הגדרות', '<div class="settings-row"><div><b>אפקטים קוליים</b><small>צעדים, קפיצה, מטבעות והודעות</small></div><button class="store-buy" id="modalSoundToggle">' + (soundEnabled ? 'מופעל' : 'כבוי') + '</button></div><div class="settings-row"><div><b>מוזיקת רקע</b><small>נעימה מקורית ועדינה שנוצרת במכשיר</small></div><button class="store-buy" id="modalMusicToggle">' + (musicEnabled ? 'מופעל' : 'כבוי') + '</button></div><div class="settings-row"><div><b>תצוגה</b><small>איכות מותאמת לביצועי המכשיר</small></div><span>אוטומטי</span></div>');
+  $('modalSoundToggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    $('soundBtn').textContent = soundEnabled ? '♫' : '♪';
+    $('modalSoundToggle').textContent = soundEnabled ? 'מופעל' : 'כבוי';
+    if (soundEnabled) playTone(650, 0.08);
+  });
+  $('modalMusicToggle').addEventListener('click', () => {
+    if (musicEnabled) stopMusic(); else startMusic();
+    $('modalMusicToggle').textContent = musicEnabled ? 'מופעל' : 'כבוי';
+  });
+}
+
 function updateHud() {
   $('score').textContent = Math.floor(score).toLocaleString('he-IL');
   $('coins').textContent = coins.toLocaleString('he-IL');
-  $('coinsTop').textContent = coins.toLocaleString('he-IL');
+  $('coinsTop').textContent = wallet.toLocaleString('he-IL');
   $('bestTop').textContent = best.toLocaleString('he-IL');
 }
 function startGame() {
   clearDynamicObjects();
+  closeModal();
   gameState = 'playing';
   score = 0;
   coins = 0;
+  dodges = 0;
+  shieldCharges = upgrades.shield > 0 ? 1 : 0;
   elapsed = 0;
   gameSpeed = 14;
   spawnTimer = 0.9;
   jumpHeight = 0;
+  localStorage.setItem('yeshivaRunTotalRuns', String(Number(localStorage.getItem('yeshivaRunTotalRuns') || 0) + 1));
   jumpVelocity = 0;
   slideTime = 0;
   lane = 1;
@@ -422,6 +658,7 @@ function resumeGame() {
   $('pauseScreen').classList.add('hidden');
 }
 function showMenu() {
+  closeModal();
   gameState = 'menu';
   clearDynamicObjects();
   player.position.set(0, 0, 0);
@@ -437,6 +674,8 @@ function showMenu() {
 function endGame() {
   if (gameState !== 'playing') return;
   gameState = 'over';
+  wallet += coins;
+  saveProfile();
   const finalScore = Math.floor(score);
   const previousBest = best;
   if (finalScore > best) {
@@ -449,6 +688,7 @@ function endGame() {
   $('resultMessage').textContent = finalScore > previousBest ? 'שיא חדש! כל הכבוד, רצת נהדר.' : 'כל הכבוד! אפשר לנסות שוב ולשבור את השיא.';
   $('overScreen').classList.remove('hidden');
   $('bestTop').textContent = best.toLocaleString('he-IL');
+  $('coinsTop').textContent = wallet.toLocaleString('he-IL');
   playTone(180, 0.22, 'triangle');
 }
 function changeLane(direction) {
@@ -488,7 +728,7 @@ function updateWorld(dt, time) {
   if (gameState === 'playing') {
     elapsed += dt;
     gameSpeed = Math.min(24, 14 + elapsed * 0.22);
-    score += dt * (10 + gameSpeed * 0.36);
+    score += dt * (10 + gameSpeed * 0.36) * (1 + Number(upgrades.multiplier || 0) * 0.22);
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
       spawnWave();
@@ -517,7 +757,7 @@ function updateWorld(dt, time) {
     }
     for (const building of scenery) {
       building.position.z += gameSpeed * dt * 0.84;
-      if (building.position.z > 28) building.position.z -= 108;
+      if (building.position.z > 28) building.position.z -= 120;
     }
 
     for (let i = obstacles.length - 1; i >= 0; i--) {
@@ -528,11 +768,18 @@ function updateWorld(dt, time) {
         const safeJump = obstacle.type === 'barrier' && jumpHeight > 0.58;
         const safeSlide = obstacle.type === 'overhead' && slideTime > 0.08;
         if (!safeJump && !safeSlide) {
-          endGame();
-          break;
+          if (shieldCharges > 0) {
+            shieldCharges--;
+            toast('המגן הציל אותך!');
+            playTone(950, 0.12, 'triangle');
+          } else {
+            endGame();
+            break;
+          }
         }
       }
       if (obstacle.group.position.z > 9) {
+        if (!obstacle.hit) dodges++;
         disposeGroup(obstacle.group);
         obstacles.splice(i, 1);
       }
@@ -543,7 +790,8 @@ function updateWorld(dt, time) {
       item.mesh.position.z += gameSpeed * dt;
       item.mesh.rotation.y += dt * 3.4;
       item.mesh.rotation.z = Math.sin(time * 4 + i) * 0.12;
-      if (!item.taken && item.mesh.position.z > -0.85 && item.mesh.position.z < 0.7 && item.lane === lane && Math.abs(player.position.x - laneX[item.lane]) < 0.8) {
+      const magnetRadius = 0.8 + Number(upgrades.magnet || 0) * 0.42;
+      if (!item.taken && item.mesh.position.z > -0.85 && item.mesh.position.z < 0.7 && item.lane === lane && Math.abs(player.position.x - laneX[item.lane]) < magnetRadius) {
         item.taken = true;
         coins += 1;
         score += 35;
@@ -595,6 +843,11 @@ function loop(timestamp) {
 requestAnimationFrame(loop);
 
 $('startBtn').addEventListener('click', startGame);
+$('shopBtn').addEventListener('click', openStore);
+$('missionsBtn').addEventListener('click', openMissions);
+$('settingsBtn').addEventListener('click', openSettings);
+$('closeModalBtn').addEventListener('click', closeModal);
+$('modalScreen').addEventListener('click', (event) => { if (event.target === $('modalScreen')) closeModal(); });
 $('againBtn').addEventListener('click', startGame);
 $('pauseBtn').addEventListener('click', pauseGame);
 $('resumeBtn').addEventListener('click', resumeGame);

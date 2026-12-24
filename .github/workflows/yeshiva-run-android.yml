@@ -1,0 +1,117 @@
+name: Build Yeshiva Run Android APK
+
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "yeshiva-run/**"
+      - ".github/workflows/yeshiva-run-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build and verify APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: yeshiva-run
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK components
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+          SDKMANAGER="$(find /usr/local/lib/android/sdk/cmdline-tools -maxdepth 4 -type f -name sdkmanager | sort -V | tail -1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
+
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check source
+        run: npm run check
+
+      - name: Build web game
+        run: npm run build
+
+      - name: Create Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Set app label, portrait mode and launcher icon
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          text = re.sub(r'android:label="[^"]+"', 'android:label="ישיבה ראן"', text, count=1)
+          if 'android:label=' not in text:
+              text = re.sub(r'<application', '<application android:label="ישיבה ראן"', text, count=1)
+          text = re.sub(r'android:icon="@[^"]+"', 'android:icon="@drawable/yeshiva_run_icon"', text)
+          text = re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@drawable/yeshiva_run_icon"', text)
+          text = re.sub(r'<activity([^>]*)', lambda m: '<activity' + (m.group(1) if 'android:screenOrientation=' in m.group(1) else m.group(1) + ' android:screenOrientation="portrait"'), text, count=1)
+          manifest.write_text(text)
+          import xml.etree.ElementTree as ET
+          ET.parse(manifest)
+          strings = Path("android/app/src/main/res/values/strings.xml")
+          if strings.exists():
+              s = strings.read_text()
+              s = re.sub(r'<string name="app_name">.*?</string>', '<string name="app_name">ישיבה ראן</string>', s)
+              strings.write_text(s)
+          drawable = Path("android/app/src/main/res/drawable")
+          drawable.mkdir(parents=True, exist_ok=True)
+          (drawable / "yeshiva_run_icon.xml").write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#122441" android:pathData="M0,0h108v108H0z"/>
+            <path android:fillColor="#e9b955" android:pathData="M8,0h92a8,8 0,0 1,8 8v92a8,8 0,0 1,-8 8H8a8,8 0,0 1,-8 -8V8a8,8 0,0 1,8 -8z"/>
+            <path android:fillColor="#172b49" android:pathData="M13,5h82a8,8 0,0 1,8 8v82a8,8 0,0 1,-8 8H13a8,8 0,0 1,-8 -8V13a8,8 0,0 1,8 -8z"/>
+            <path android:fillColor="#d9a27d" android:pathData="M41,27a13,13 0,1 0,26 0a13,13 0,1 0,-26 0"/>
+            <path android:fillColor="#10151e" android:pathData="M38,25c2,-15 31,-16 33,1c-10,-6 -22,-6 -33,-1zM28,49l25,-9 27,10 9,31 -13,16H33L20,81z"/>
+            <path android:fillColor="#f4eee2" android:pathData="M47,43l6,8 7,-8 7,7 -9,22h-9l-9,-22z"/>
+            <path android:fillColor="#d9a27d" android:pathData="M23,57l-8,15 7,5 12,-16zM81,57l9,14 -7,6 -12,-16z"/>
+            <path android:fillColor="#111722" android:pathData="M39,88l-8,12h18l5,-12zM65,88l5,12h18L76,88z"/>
+            <path android:fillColor="#c58e4b" android:pathData="M12,102h84v3H12zM18,96h72v3H18z"/>
+          </vector>""")
+          PY
+
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          mkdir -p output
+          cp "$APK" output/yeshiva-run.apk
+          ls -lh output/yeshiva-run.apk
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yeshiva-run-apk
+          path: yeshiva-run/output/yeshiva-run.apk
+          if-no-files-found: error
+          retention-days: 14

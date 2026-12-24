@@ -2,9 +2,11 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#101b33">
-  <meta name="description" content="ישיבה ראן — משחק ריצה תלת־ממדי עם דמויות חרדיות חביבות.">
+  <meta name="description" content="ישיבה ראן — משחק ריצה תלת־ממדי ברחובות העיר.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>ישיבה ראן — משחק תלת־ממדי</title>
 </head>
 <body>
@@ -12,20 +14,20 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark">י</div>
-        <div><strong>ישיבה ראן</strong><small>המרוץ הגדול במסילה</small></div>
+        <div><strong>ישיבה ראן</strong><small>המרוץ הגדול ברחובות העיר</small></div>
       </div>
       <div class="top-stats">
         <div class="stat"><span>שיא</span><b id="bestTop">0</b></div>
-        <div class="stat coins-stat"><span>מטבעות</span><b id="coinsTop">0</b></div>
-        <button id="soundBtn" class="icon-btn" aria-label="הפעל או כבה צלילים">♫</button>
+        <div class="stat coins-stat"><span>ארנק</span><b id="coinsTop">300</b></div>
+        <button id="soundBtn" class="icon-btn" aria-label="הפעל או כבה צלילים">♪</button>
       </div>
     </header>
 
     <section class="game-frame" id="gameFrame">
-      <div id="gameCanvas" class="game-canvas"></div>
-      <div class="hud" id="hud">
+      <div id="gameCanvas" class="game-canvas" aria-label="עולם המשחק התלת־ממדי"></div>
+      <div class="hud hidden" id="hud">
         <div class="hud-pill"><span>ניקוד</span><b id="score">0</b></div>
-        <div class="hud-pill coin-pill"><span>מטבעות</span><b id="coins">0</b></div>
+        <div class="hud-pill coin-pill"><span>מטבעות במרוץ</span><b id="coins">0</b></div>
         <button id="pauseBtn" class="pause-btn" aria-label="השהה משחק">Ⅱ</button>
       </div>
 
@@ -33,17 +35,21 @@
         <div class="menu-panel">
           <div class="eyebrow">משחק ריצה תלת־ממדי</div>
           <h1>ישיבה <span>ראן</span></h1>
-          <p class="tagline">רוץ במסילה, חמוק מהרכבות ואסוף מטבעות!</p>
+          <p class="tagline">המרדף מתחיל! חמוק ממכשולים, אסוף מטבעות ורוץ הכי רחוק שאפשר.</p>
+          <div class="story-line"><span>🏙️</span><div><b>הרחוב מחכה לך</b><small>סמטאות, חנויות, תחנות אוטובוס ושכונות חדשות</small></div></div>
           <div class="character-heading">
             <strong>בחר את הדמות שלך</strong>
-            <span>5 דמויות תלת־ממדיות</span>
+            <span>דמויות תלת־ממדיות</span>
           </div>
           <div class="character-list" id="characterList"></div>
           <div class="menu-actions">
             <button id="startBtn" class="primary-btn">מתחילים לרוץ <span>←</span></button>
-            <button id="exportBtn" class="secondary-btn">הורדת 5 הדמויות כ־GLB</button>
+            <button id="shopBtn" class="secondary-btn">🛍️ החנות</button>
+            <button id="missionsBtn" class="secondary-btn">🏆 משימות ואתגרים</button>
+            <button id="settingsBtn" class="secondary-btn">⚙️ הגדרות</button>
           </div>
-          <div class="help-line">מקלדת: ← → להחלפת מסילה · ↑ לקפיצה · ↓ להחלקה</div>
+          <button id="exportBtn" class="export-btn">ייצוא דמויות תלת־ממדיות</button>
+          <div class="help-line">במכשיר: החלק ימינה או שמאלה למעבר נתיב, למעלה לקפיצה ולמטה להתחמקות.</div>
         </div>
       </section>
 
@@ -51,7 +57,7 @@
         <div class="result-panel">
           <div class="result-icon">Ⅱ</div>
           <h2>המשחק בהשהיה</h2>
-          <p>קח נשימה קטנה וחזור למסילה.</p>
+          <p>קח נשימה קטנה וחזור לריצה.</p>
           <button id="resumeBtn" class="primary-btn">ממשיכים</button>
           <button id="restartFromPause" class="secondary-btn">התחלה מחדש</button>
         </div>
@@ -68,7 +74,14 @@
             <div><span>שיא חדש</span><b id="finalBest">0</b></div>
           </div>
           <button id="againBtn" class="primary-btn">מנסים שוב</button>
-          <button id="menuBtn" class="secondary-btn">בחירת דמות</button>
+          <button id="menuBtn" class="secondary-btn">חזרה לתפריט</button>
+        </div>
+      </section>
+
+      <section class="screen modal-screen hidden" id="modalScreen">
+        <div class="modal-panel">
+          <div class="modal-header"><h2 id="modalTitle">החנות</h2><button id="closeModalBtn" class="modal-close" aria-label="סגירה">✕</button></div>
+          <div id="modalBody" class="modal-body"></div>
         </div>
       </section>
 
@@ -79,13 +92,12 @@
         <button data-action="right" aria-label="ימינה">→</button>
       </div>
     </section>
-
     <footer class="footer">
       <span>ריצה טובה מתחילה בצעד אחד</span>
-      <span>נבנה במיוחד לישיבה ראן</span>
+      <span>ישיבה ראן · תלת־ממד</span>
     </footer>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

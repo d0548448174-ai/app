@@ -1,0 +1,8 @@
+{
+  "appId": "com.bluejelly.yeshivarun",
+  "appName": "ישיבה ראן",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
