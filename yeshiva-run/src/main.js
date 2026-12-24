@@ -286,6 +286,29 @@ function buildWorld() {
         passerby.position.set(-side * 2.1, 0, 2.0);
         group.add(passerby);
       }
+      // Opening street: a small peaceful demonstration with a Hebrew banner and bystanders.
+      if (i < 2) {
+        makeBox(group, -side * 2.2, 2.0, 1.95, 2.55, 0.68, 0.1, 0x704039);
+        makeTextSign(group, -side * 2.2, 2.0, 2.02, 2.35, 0.48, 'הפגנה', '#704039');
+        const onlooker = makePerson(i === 0 ? 3 : 1);
+        onlooker.scale.setScalar(0.46);
+        onlooker.position.set(-side * 1.75, 0, 3.45);
+        group.add(onlooker);
+      }
+      // Trees and a covered bus stop add variety to the neighbourhood.
+      if (i % 3 === 1) {
+        makeCylinder(group, -side * 3.0, 0.92, -1.5, 0.12, 0.17, 1.85, 0x75533a, 9);
+        makeSphere(group, -side * 3.0, 2.05, -1.5, 0.75, 0.9, 0.72, 0x47734e, 12);
+      }
+      if (i === 4) {
+        makeBox(group, -side * 2.6, 1.35, -0.6, 2.0, 0.08, 1.5, 0x4a5a63);
+        makeBox(group, -side * 2.6, 0.95, -1.25, 0.08, 1.9, 0.08, 0x53616a);
+        makeBox(group, -side * 2.6, 0.95, 0.05, 0.08, 1.9, 0.08, 0x53616a);
+        makeTextSign(group, -side * 2.6, 1.85, -1.2, 1.5, 0.34, 'תחנה', '#315268');
+      }
+      if (i === 7) {
+        makeTextSign(group, 0, 5.65, 2.73, 3.2, 0.42, 'בית מדרש', '#244b3b');
+      }
       scene.add(group);
       scenery.push(group);
     }
